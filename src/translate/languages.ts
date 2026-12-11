@@ -10,6 +10,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   nl: 'néerlandais',
   ja: 'japonais',
   zh: 'chinois',
+  'zh-Hant': 'chinois traditionnel',
   ko: 'coréen',
   ru: 'russe',
   ar: 'arabe',
@@ -43,12 +44,14 @@ export function languageName(code: string): string {
 
 /** "fr-FR" → "fr"; X uses codes like "zh", "ja", "und" (undetermined), "qme" (media only). */
 export function base(code: string | undefined | null): string {
-  return (code ?? '').toLowerCase().split(/[-_]/)[0] ?? '';
+  const normalized = (code ?? '').toLowerCase().replaceAll('_', '-');
+  if (/^zh-(hant|tw|hk|mo)(-|$)/.test(normalized)) return 'zh-Hant';
+  return normalized.split('-')[0] ?? '';
 }
 
 export function isUsableCode(code: string | undefined | null): boolean {
   const c = base(code);
-  return /^[a-z]{2,3}$/.test(c) && !['und', 'qme', 'qht', 'qam', 'zxx', 'art'].includes(c);
+  return (/^[a-z]{2,3}$/.test(c) || c === 'zh-Hant') && !['und', 'qme', 'qht', 'qam', 'zxx', 'art'].includes(c);
 }
 
 /**
@@ -58,9 +61,9 @@ export function isUsableCode(code: string | undefined | null): boolean {
 export function guessLanguage(text: string): string {
   const t = text.slice(0, 2_000);
   const count = (re: RegExp) => (t.match(re) ?? []).length;
-  if (count(/[぀-ヿ]/g) > 3) return 'ja';
-  if (count(/[가-힯]/g) > 3) return 'ko';
-  if (count(/[一-鿿]/g) > 3) return 'zh';
+  if (count(/[぀-ヿ]/g) > 0) return 'ja';
+  if (count(/[가-힯]/g) > 0) return 'ko';
+  if (count(/[一-鿿]/g) > 0) return /[體學國語這個網與為開發軟實際讀寫譯臺灣應該說會們]/.test(t) ? 'zh-Hant' : 'zh';
   if (count(/[Ѐ-ӿ]/g) > 5) return 'ru';
   if (count(/[؀-ۿ]/g) > 5) return 'ar';
   if (count(/[֐-׿]/g) > 5) return 'he';

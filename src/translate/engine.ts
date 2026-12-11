@@ -5,6 +5,8 @@
 import type { EntryBundle, Segment, Tweet } from '@/types/model';
 import { segmentsToPlain } from '@/utils/text';
 import { base, guessLanguage, isUsableCode } from './languages';
+import { translateFields, type RichBlock } from './structure';
+import { createLocalTranslator, localRoute, localTranslationEnabled } from './local';
 
 export interface PostTranslation {
   /** `${tweetId}:${target}` */
@@ -18,6 +20,9 @@ export interface PostTranslation {
   blocks: (string | null)[];
   articleTitle?: string;
   provider: 'on-device' | 'cloud';
+  /** Optional rich data; old cached translations are still readable. */
+  segments?: Segment[];
+  richBlocks?: (RichBlock | null)[];
   createdAt: number;
 }
 
@@ -46,7 +51,7 @@ function api(): TranslatorStatic | null {
 }
 
 export function translationSupported(): boolean {
-  return !!api();
+  return localTranslationEnabled() || !!api();
 }
 
 /** Source language of a post: X's lang attribute when usable, else a script/keyword guess. */
@@ -60,24 +65,6 @@ export function sourceLanguage(t: Tweet): string {
       .map((b) => ('text' in b ? segmentsToPlain(b.text) : '')),
   ].join('\n');
   return guessLanguage(sample);
-}
-
-function blockText(b: NonNullable<Tweet['article']>['blocks'][number]): string | null {
-  switch (b.t) {
-    case 'heading':
-    case 'paragraph':
-    case 'quote':
-      return segmentsToPlain(b.text);
-    case 'list':
-      return b.items.map(segmentsToPlain).join('\n');
-    default:
-      return null;
-  }
-}
-
-/** Plain text to translate, keeping links' visible form as-is. */
-function postText(t: Tweet): string {
-  return segmentsToPlain(t.text).trim();
 }
 
 export interface TranslateProgress {
@@ -101,18 +88,18 @@ export async function translateBundle(
   } = {},
 ): Promise<PostTranslation[]> {
   const T = api();
-  if (!T)
-    throw new TranslationUnavailableError(
-      'La traduction intégrée n’est pas disponible dans ce navigateur.',
-    );
   const tgt = base(target);
-  const ids = [
+  const ids = [...new Set([
     ...bundle.entry.tweetIds,
     ...bundle.entry.contextTweetIds,
     ...bundle.entry.referenceTweetIds,
-  ];
+  ])];
   const posts = ids.map((id) => bundle.tweets[id]).filter((t): t is Tweet => !!t);
   const work = posts.filter((t) => sourceLanguage(t) !== tgt && !opts.existing?.[`${t.id}:${tgt}`]);
+  if (!work.length) return [];
+  if (!T && !localTranslationEnabled()) throw new TranslationUnavailableError(
+    'La traduction intégrée n’est pas disponible dans ce navigateur.',
+  );
   const units = work.reduce((n, t) => n + 1 + (t.article?.blocks.length ?? 0), 0);
   let done = 0;
   const progress = (download?: number) =>
@@ -123,6 +110,15 @@ export async function translateBundle(
   const getTranslator = async (src: string): Promise<TranslatorLike> => {
     const cached = translators.get(src);
     if (cached) return cached;
+    if (localTranslationEnabled() && localRoute(src, tgt)?.length) {
+      // Keep at most one WASM worker in memory; mobile browsers have tight limits.
+      translators.forEach((value) => value.destroy?.());
+      translators.clear();
+      const translator = await createLocalTranslator(src, tgt, progress, opts.timeoutMs);
+      translators.set(src, translator);
+      return translator;
+    }
+    if (!T) throw new TranslationUnavailableError(`Modèle local indisponible : ${src} → ${tgt}.`);
     const availability = await T.availability({ sourceLanguage: src, targetLanguage: tgt });
     if (availability === 'unavailable') {
       throw new TranslationUnavailableError(
@@ -137,18 +133,24 @@ export async function translateBundle(
           progress((e as Event & { loaded?: number }).loaded ?? 0),
         ),
     });
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(
-        () =>
-          reject(
-            new TranslationUnavailableError(
-              'Le modèle de traduction ne s’est pas téléchargé : la traduction intégrée ne semble pas fonctionner dans ce navigateur.',
-            ),
-          ),
-        opts.timeoutMs ?? 120_000,
-      ),
-    );
-    const translator = await Promise.race([create, timeout]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let expired = false;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        expired = true;
+        reject(new TranslationUnavailableError('Le téléchargement du modèle de traduction a expiré.'));
+      }, opts.timeoutMs ?? 120_000);
+    });
+    const guarded = create.then((value) => {
+      if (expired) value.destroy?.();
+      return value;
+    });
+    let translator: TranslatorLike;
+    try {
+      translator = await Promise.race([guarded, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
     translators.set(src, translator);
     return translator;
   };
@@ -158,31 +160,22 @@ export async function translateBundle(
     for (const t of work) {
       const src = sourceLanguage(t);
       const tr = await getTranslator(src);
-      const own = postText(t);
-      const isLinkOnly = t.text.every(
-        (s: Segment) => s.t === 'link' || (s.t === 'text' && !s.v.trim()),
-      );
-      const text = own && !isLinkOnly ? await tr.translate(own) : '';
-      done += 1;
+      const fields = await translateFields(t, async (texts) => {
+        const output: string[] = [];
+        for (const text of texts) output.push(await tr.translate(text));
+        return output;
+      });
+      done += 1 + (t.article?.blocks.length ?? 0);
       progress();
-      const blocks: (string | null)[] = [];
-      for (const b of t.article?.blocks ?? []) {
-        const plain = blockText(b);
-        blocks.push(plain && plain.trim() ? await tr.translate(plain) : null);
-        done += 1;
-        progress();
-      }
       const rec: PostTranslation = {
         key: `${t.id}:${tgt}`,
         tweetId: t.id,
         target: tgt,
         source: src,
-        text,
-        blocks,
+        ...fields,
         provider: 'on-device',
         createdAt: Date.now(),
       };
-      if (t.article?.title) rec.articleTitle = await tr.translate(t.article.title);
       results.push(rec);
     }
   } finally {
@@ -205,12 +198,16 @@ export function applyTranslations(
       tweets[id] = t;
       continue;
     }
-    const next: Tweet = { ...t, text: rec.text ? [{ t: 'text', v: rec.text }] : t.text };
+    const next: Tweet = { ...t, text: rec.segments ?? (rec.text ? [{ t: 'text', v: rec.text }] : t.text) };
     if (t.article) {
       next.article = {
         ...t.article,
         ...(rec.articleTitle ? { title: rec.articleTitle } : {}),
         blocks: t.article.blocks.map((b, i) => {
+          const rich = rec.richBlocks?.[i];
+          if (rich?.t === 'list' && b.t === 'list') return { ...b, items: rich.items };
+          if (rich?.t === 'text' && (b.t === 'heading' || b.t === 'paragraph' || b.t === 'quote'))
+            return { ...b, text: rich.segments };
           const tr = rec.blocks[i];
           if (!tr) return b;
           if (b.t === 'list')
