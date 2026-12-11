@@ -3,6 +3,47 @@ import models from './local-models.json';
 
 type ModelFiles = { model: string; lex: string; vocabs: string[] };
 const catalog: Record<string, ModelFiles> = models;
+const MODEL_REVISION = '6f6acd72c26975a06a8e61b72d1fbacbd184c23f';
+const MODEL_ROOT = `https://huggingface.co/midudev/firefox-translations/resolve/${MODEL_REVISION}/`;
+const MODEL_CACHE = `theardx-models-v1-${MODEL_REVISION}`;
+
+type ModelAsset = { size: number; sha256: string };
+type ModelManifest = { revision?: unknown; pairs?: unknown; files?: Record<string, ModelAsset>; bundled?: boolean };
+
+async function validBytes(bytes: ArrayBuffer, asset: ModelAsset): Promise<boolean> {
+  if (bytes.byteLength !== asset.size) return false;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const actual = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return actual === asset.sha256;
+}
+
+async function loadModelAsset(root: URL, path: string, manifest: ModelManifest, signal: AbortSignal): Promise<ArrayBuffer> {
+  const asset = manifest.files?.[path];
+  if (!asset || !Number.isSafeInteger(asset.size) || asset.size <= 0 || asset.size > 120_000_000 ||
+    !/^[a-f0-9]{64}$/.test(asset.sha256)) throw new Error('Métadonnées du modèle invalides.');
+  const url = new URL(path, manifest.bundled ? root : MODEL_ROOT).href;
+  const cache = typeof caches === 'undefined' ? null : await caches.open(MODEL_CACHE).catch(() => null);
+  const hit = await cache?.match(url).catch(() => undefined);
+  if (hit) {
+    const bytes = await hit.arrayBuffer();
+    if (await validBytes(bytes, asset)) return bytes;
+    await cache?.delete(url).catch(() => false);
+  }
+  // Only immutable public binary weights are fetched; no article text, cookies or credentials.
+  const response = await fetch(url, { credentials: 'omit', signal, referrerPolicy: 'no-referrer' });
+  if (!response.ok) throw new Error(`Téléchargement du modèle impossible (HTTP ${response.status}).`);
+  const bytes = await response.arrayBuffer();
+  if (!await validBytes(bytes, asset)) throw new Error('Intégrité du modèle invalide.');
+  await cache?.put(url, new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => undefined);
+  return bytes;
+}
+
+/** Delete only TheardX translation weights, never the saved library or annotations. */
+export async function clearLocalModelCache(): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const names = await caches.keys();
+  await Promise.all(names.filter((name) => name.startsWith('theardx-models-v1-')).map((name) => caches.delete(name)));
+}
 export function localTranslationEnabled(): boolean {
   return import.meta.env.VITE_THEARDX_LOCAL_TRANSLATION === '1' &&
     typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined';
@@ -11,10 +52,10 @@ export function localTranslationEnabled(): boolean {
 export function localRoute(source: string, target: string): string[] | null {
   if (source === target) return [];
   const direct = `${source}-${target}`;
-  if (catalog[direct]) return [direct];
+  if (Object.hasOwn(catalog, direct)) return [direct];
   const first = `${source}-en`;
   const second = `en-${target}`;
-  return catalog[first] && catalog[second] ? [first, second] : null;
+  return Object.hasOwn(catalog, first) && Object.hasOwn(catalog, second) ? [first, second] : null;
 }
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void };
@@ -63,7 +104,8 @@ export async function createLocalTranslator(
   try {
     const manifestResponse = await fetch(new URL('manifest.json', root), { credentials: 'omit', signal: controller.signal });
     if (!manifestResponse.ok) throw new Error('Modèles locaux non installés.');
-    const manifest: { pairs?: unknown } = await manifestResponse.json();
+    const manifest: ModelManifest = await manifestResponse.json();
+    if (manifest.revision !== MODEL_REVISION) throw new Error('Version des modèles non reconnue.');
     const pairs = manifest.pairs;
     if (!Array.isArray(pairs) || !route.every((key) => pairs.includes(key)))
       throw new Error(`Modèle non installé : ${source} → ${target}.`);
@@ -73,18 +115,15 @@ export async function createLocalTranslator(
     for (const key of route) {
       const entry = catalog[key]!;
       const read = async (file: string) => {
-        const response = await fetch(new URL(`${key}/${file}`, root), {
-          credentials: 'omit', signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`Fichier du modèle local manquant : ${key}/${file}.`);
-        const bytes = await response.arrayBuffer();
+        const bytes = await loadModelAsset(root, `${key}/${file}`, manifest, controller.signal);
         onProgress?.(++loaded / total);
         return bytes;
       };
-      const [model, lex, ...vocabs] = await Promise.all(
-        [entry.model, entry.lex, ...entry.vocabs].map(read),
-      );
-      await call('loadModel', { key, modelName: entry.model, model, lex, vocabs }, [model!, lex!, ...vocabs]);
+      const model = await read(entry.model);
+      const lex = await read(entry.lex);
+      const vocabs: ArrayBuffer[] = [];
+      for (const file of entry.vocabs) vocabs.push(await read(file));
+      await call('loadModel', { key, modelName: entry.model, model, lex, vocabs }, [model, lex, ...vocabs]);
     }
   } catch (error) {
     destroy();
