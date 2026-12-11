@@ -1,7 +1,8 @@
 /** Optional web-only translation fallback for browsers without the on-device Translator API. */
-import type { EntryBundle, Segment, Tweet } from '@/types/model';
+import type { EntryBundle, Tweet } from '@/types/model';
 import { segmentsToPlain } from '@/utils/text';
 import { base } from './languages';
+import { translateFields } from './structure';
 import { sourceLanguage, type PostTranslation, type TranslateProgress } from './engine';
 
 const MAX_ENTRY_CHARACTERS = 100_000;
@@ -72,11 +73,11 @@ export async function translateCloudBundle(
   } = {},
 ): Promise<PostTranslation[]> {
   const tgt = base(target);
-  const ids = [
+  const ids = [...new Set([
     ...bundle.entry.tweetIds,
     ...bundle.entry.contextTweetIds,
     ...bundle.entry.referenceTweetIds,
-  ];
+  ])];
   const work = ids
     .map((id) => bundle.tweets[id])
     .filter((t): t is Tweet => !!t)
@@ -101,15 +102,7 @@ export async function translateCloudBundle(
   const results: PostTranslation[] = [];
   for (const post of work) {
     const src = sourceLanguage(post);
-    const isLinkOnly = post.text.every(
-      (segment: Segment) => segment.t === 'link' || (segment.t === 'text' && !segment.v.trim()),
-    );
-    const text = isLinkOnly ? '' : segmentsToPlain(post.text).trim();
-    const fields = [
-      text,
-      post.article?.title ?? '',
-      ...(post.article?.blocks ?? []).map((b) => readableBlock(b) ?? ''),
-    ];
+    const translatedFields = await translateFields(post, async (fields) => {
     const chunks = fields.flatMap((field, index) =>
       field.trim() ? splitText(field).map((value) => ({ index, value })) : [],
     );
@@ -133,18 +126,15 @@ export async function translateCloudBundle(
       );
       for (const [i, item] of batch.entries()) translatedChunks[item.index]!.push(returned[i]!);
     }
-    const translations = translatedChunks.map((values) => values.join(''));
+    return translatedChunks.map((values) => values.join(' '));
+    });
 
     const record: PostTranslation = {
       key: `${post.id}:${tgt}`,
       tweetId: post.id,
       source: src,
       target: tgt,
-      text: translations[0] ?? '',
-      articleTitle: translations[1] || undefined,
-      blocks: (post.article?.blocks ?? []).map((block, index) =>
-        readableBlock(block) ? translations[index + 2] || null : null,
-      ),
+      ...translatedFields,
       provider: 'cloud',
       createdAt: Date.now(),
     };

@@ -460,6 +460,12 @@ export function ThreadReader() {
       return;
     }
     manuallyViewingOriginal.current = false;
+    if (!translationsReady) return;
+    const missing = allIds.some((id) => {
+      const post = bundle.tweets[id];
+      return post && sourceLanguage(post) !== target && !translations[`${id}:${target}`];
+    });
+    if (!missing) { setShowTranslation(true); return; }
     const cloud = isWeb && !translationSupported();
     if (cloud && !settings.webTranslation.consentAt) {
       if (!window.confirm(t('readerCloudConfirm'))) return;
@@ -486,7 +492,7 @@ export function ThreadReader() {
       setTrProgress(null);
       translationPending.current = false;
     }
-  }, [bundle, showTranslation, target, translations, isWeb, settings.webTranslation.consentAt, t, update]);
+  }, [bundle, allIds, translationsReady, showTranslation, target, translations, isWeb, settings.webTranslation.consentAt, t, update]);
 
   // Opt-in translation starts in Safari when a missing translation is opened online. Cached
   // translations always remain readable offline, without any request to the provider.
@@ -838,6 +844,7 @@ export function ThreadReader() {
                   aria-pressed={showTranslation}
                   onClick={() => void translate()}
                   loading={!!trProgress}
+                  disabled={!translationsReady}
                   data-testid="reader-translate"
                   className={showTranslation ? 'text-accent' : undefined}
                 >
