@@ -9,7 +9,7 @@ const paths = [];
 async function visit(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) await visit(path);
+    if (entry.isDirectory() && entry.name !== 'translation') await visit(path);
     else if (/\.(?:html|js|css|webmanifest|png|svg|woff2?)$/.test(entry.name)) {
       paths.push('/' + relative(root.pathname, path).replaceAll('\\', '/'));
     }

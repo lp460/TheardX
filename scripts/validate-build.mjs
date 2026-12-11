@@ -111,7 +111,7 @@ if (matches.some((u) => !/^https:\/\/(mobile\.)?(x|twitter)\.com\/\*$/.test(u)))
 ok(`content script limited to ${matches.join(', ')}`);
 
 const csp = m.content_security_policy?.extension_pages ?? '';
-if (!/script-src 'self'/.test(csp) || /unsafe-eval|unsafe-inline|https?:/.test(csp))
+if (!/script-src 'self'/.test(csp) || /'unsafe-eval'|'unsafe-inline'|https?:/.test(csp))
   fail(`weak CSP: ${csp}`);
 else ok(`CSP: ${csp}`);
 

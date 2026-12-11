@@ -66,7 +66,8 @@ self.addEventListener('fetch', (event) => {
         fetch(request).then((response) => {
           if (
             response.ok &&
-            (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))
+            (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') ||
+              url.pathname.startsWith('/translation/'))
           ) {
             const copy = response.clone();
             event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));

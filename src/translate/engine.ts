@@ -6,6 +6,7 @@ import type { EntryBundle, Segment, Tweet } from '@/types/model';
 import { segmentsToPlain } from '@/utils/text';
 import { base, guessLanguage, isUsableCode } from './languages';
 import { translateFields, type RichBlock } from './structure';
+import { createLocalTranslator, localRoute, localTranslationEnabled } from './local';
 
 export interface PostTranslation {
   /** `${tweetId}:${target}` */
@@ -50,7 +51,7 @@ function api(): TranslatorStatic | null {
 }
 
 export function translationSupported(): boolean {
-  return !!api();
+  return localTranslationEnabled() || !!api();
 }
 
 /** Source language of a post: X's lang attribute when usable, else a script/keyword guess. */
@@ -96,7 +97,7 @@ export async function translateBundle(
   const posts = ids.map((id) => bundle.tweets[id]).filter((t): t is Tweet => !!t);
   const work = posts.filter((t) => sourceLanguage(t) !== tgt && !opts.existing?.[`${t.id}:${tgt}`]);
   if (!work.length) return [];
-  if (!T) throw new TranslationUnavailableError(
+  if (!T && !localTranslationEnabled()) throw new TranslationUnavailableError(
     'La traduction intégrée n’est pas disponible dans ce navigateur.',
   );
   const units = work.reduce((n, t) => n + 1 + (t.article?.blocks.length ?? 0), 0);
@@ -109,6 +110,15 @@ export async function translateBundle(
   const getTranslator = async (src: string): Promise<TranslatorLike> => {
     const cached = translators.get(src);
     if (cached) return cached;
+    if (localTranslationEnabled() && localRoute(src, tgt)?.length) {
+      // Keep at most one WASM worker in memory; mobile browsers have tight limits.
+      translators.forEach((value) => value.destroy?.());
+      translators.clear();
+      const translator = await createLocalTranslator(src, tgt, progress, opts.timeoutMs);
+      translators.set(src, translator);
+      return translator;
+    }
+    if (!T) throw new TranslationUnavailableError(`Modèle local indisponible : ${src} → ${tgt}.`);
     const availability = await T.availability({ sourceLanguage: src, targetLanguage: tgt });
     if (availability === 'unavailable') {
       throw new TranslationUnavailableError(

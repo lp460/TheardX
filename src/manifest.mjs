@@ -93,7 +93,9 @@ export function createManifest(pkg, { googleClientId = CHROME_OAUTH_CLIENT_ID } 
       },
     },
     content_security_policy: {
-      extension_pages: "script-src 'self'; object-src 'self'; base-uri 'none'",
+      extension_pages: process.env.VITE_THEARDX_LOCAL_TRANSLATION === '1'
+        ? "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'"
+        : "script-src 'self'; object-src 'self'; base-uri 'none'",
     },
     ...(googleClientId
       ? {
