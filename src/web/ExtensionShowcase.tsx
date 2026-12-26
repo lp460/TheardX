@@ -19,7 +19,6 @@ import {
   Save,
   Share2,
   SlidersHorizontal,
-  Sparkles,
   ThumbsUp,
   X,
   ZoomIn,
@@ -257,17 +256,16 @@ function RealScreenshots({ platform, labels }: { platform: Platform; labels: typ
   return (
     <div
       data-testid="extension-real-gallery"
-      className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-6"
+      className="mt-6 overflow-hidden rounded-xl border border-line bg-surface p-4 sm:p-6"
     >
       <div className="mb-4 max-w-2xl">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-accent">
-          <ZoomIn size={14} />
+        <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
           {labels.realEyebrow} · {platform === 'x' ? 'X' : 'Reddit'}
         </span>
-        <h3 className="mt-1.5 font-serif text-[21px] font-semibold leading-tight tracking-tight text-fg sm:text-[25px]">
+        <h3 className="mt-1 text-[19px] font-semibold leading-snug tracking-tight text-fg sm:text-[21px]">
           {labels.realTitle}
         </h3>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{labels.realIntro}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted">{labels.realIntro}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -467,25 +465,24 @@ export function ExtensionShowcase() {
   return (
     <section
       id="sur-x-et-reddit"
-      className="scroll-mt-20 border-b border-line/70 bg-subtle/50 px-4 py-14 text-fg sm:px-8 sm:py-18"
+      className="scroll-mt-16 border-b border-line bg-bg px-4 py-14 text-fg sm:px-6 sm:py-18"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.16em] text-accent">
-              <Sparkles size={14} />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
               {labels.eyebrow}
             </span>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight tracking-[-0.025em] sm:text-[38px]">
+            <h2 className="mt-1.5 text-[24px] font-semibold leading-tight tracking-[-0.025em] sm:text-[30px]">
               {labels.title}
             </h2>
-            <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">{labels.subtitle}</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-muted">{labels.subtitle}</p>
           </div>
 
           <div
             role="tablist"
             aria-label={labels.tabs}
-            className="flex shrink-0 self-start rounded-xl border border-line bg-surface p-1 shadow-xs lg:self-auto"
+            className="flex shrink-0 self-start rounded-lg border border-line bg-surface p-0.5 lg:self-auto"
           >
             {(['x', 'reddit'] as const).map((name) => (
               <button
@@ -495,7 +492,7 @@ export function ExtensionShowcase() {
                 data-testid={`extension-platform-${name}`}
                 aria-selected={platform === name}
                 onClick={() => setSamplePlatform(name)}
-                className={`ts-focus min-h-10 rounded-lg px-4 text-[13.5px] font-semibold transition ${platform === name ? 'bg-accent text-accent-fg shadow-xs' : 'text-muted hover:bg-subtle hover:text-fg'}`}
+                className={`ts-focus min-h-9 rounded-md px-3.5 text-[13px] font-medium transition ${platform === name ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}
               >
                 {name === 'x' ? 'X' : 'Reddit'}
               </button>
@@ -504,14 +501,14 @@ export function ExtensionShowcase() {
         </div>
 
         <div className="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">
-          <div className="min-w-0 rounded-2xl border border-line bg-bg p-3 shadow-sm sm:p-5">
+          <div className="min-w-0 rounded-xl border border-line bg-subtle/50 p-3 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="text-[12px] font-semibold text-muted">
+              <span className="font-mono text-[11.5px] text-muted">
                 {isReddit ? 'Reddit' : 'X / Twitter'}
               </span>
               <div
                 aria-label={labels.switchLabel}
-                className="flex items-center rounded-xl border border-line bg-surface p-0.5 text-[11.5px] font-medium"
+                className="flex items-center rounded-lg border border-line bg-surface p-0.5 text-[11.5px] font-medium"
               >
                 <button
                   type="button"
@@ -523,7 +520,7 @@ export function ExtensionShowcase() {
                     setNotice('');
                     setReaderOpen(false);
                   }}
-                  className={`ts-focus rounded-lg px-3 py-1.5 ${!enabled ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}
+                  className={`ts-focus rounded-md px-3 py-1 ${!enabled ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}
                 >
                   {labels.without}
                 </button>
@@ -532,7 +529,7 @@ export function ExtensionShowcase() {
                   data-testid="extension-after"
                   aria-pressed={enabled}
                   onClick={() => setEnabled(true)}
-                  className={`ts-focus rounded-lg px-3 py-1.5 ${enabled ? 'bg-accent text-accent-fg' : 'text-muted hover:text-fg'}`}
+                  className={`ts-focus rounded-md px-3 py-1 ${enabled ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}
                 >
                   {labels.with}
                 </button>
@@ -755,9 +752,9 @@ export function ExtensionShowcase() {
             <p className="mt-3 text-center text-[11px] text-faint">{labels.example}</p>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
-            <div className="flex items-center gap-2 text-sm font-semibold text-accent">
-              <LogoMark size={19} />
+          <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+            <div className="flex items-center gap-2 text-[13.5px] font-semibold text-fg">
+              <LogoMark size={18} />
               {labels.addedTitle}
             </div>
             {(
@@ -767,22 +764,18 @@ export function ExtensionShowcase() {
                 [Bookmark, labels.addedThreeTitle, labels.addedThree],
               ] as const
             ).map(([Icon, title, description], index) => (
-              <div key={title} className="flex gap-3.5 border-t border-line/70 pt-4">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <Icon size={18} />
-                </div>
+              <div key={title} className="flex gap-3 border-t border-line pt-4">
+                <Icon size={16} className="mt-0.5 shrink-0 text-muted" />
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-[.1em] text-faint">
-                    0{index + 1}
-                  </span>
-                  <h3 className="mt-0.5 text-[13.5px] font-semibold text-fg">{title}</h3>
+                  <span className="font-mono text-[10.5px] text-faint">0{index + 1}</span>
+                  <h3 className="text-[13.5px] font-semibold text-fg">{title}</h3>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{description}</p>
                 </div>
               </div>
             ))}
             <a
               href="#installation"
-              className="ts-focus mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-[13.5px] font-semibold text-accent-fg transition hover:opacity-95"
+              className="ts-focus mt-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-fg px-4 text-[13px] font-medium text-bg transition hover:opacity-90"
             >
               {labels.seeGuide} <span aria-hidden="true">↗</span>
             </a>

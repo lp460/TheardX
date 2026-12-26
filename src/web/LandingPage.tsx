@@ -2,19 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  Check,
   Cloud,
   Download,
   Highlighter,
   Languages,
+  Layers3,
   LockKeyhole,
   Menu,
-  MonitorDown,
-  Puzzle,
   Share2,
   Smartphone,
-  Sparkles,
-  UserRound,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -28,7 +24,7 @@ const extensionDownload = '/downloads/threadshelf-extension.zip';
 
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" data-provider-logo="google">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" data-provider-logo="google">
       <path
         fill="#4285F4"
         d="M21.35 12.23c0-.71-.06-1.37-.17-2H12v3.79h5.25a4.5 4.5 0 0 1-1.95 2.95v2.49h3.16c1.85-1.7 2.89-4.2 2.89-7.23Z"
@@ -53,8 +49,8 @@ function GitHubMark() {
   return (
     <svg
       viewBox="0 0 16 16"
-      width="22"
-      height="22"
+      width="20"
+      height="20"
       aria-hidden="true"
       fill="currentColor"
       data-provider-logo="github"
@@ -87,7 +83,6 @@ export function LandingPage({
   }, [loginAvailable]);
 
   useEffect(() => {
-    // Restore deep links (#sur-x-et-reddit, #installation) after async auth check mounts the landing page.
     const id = window.location.hash.slice(1);
     if (!id) return;
     const frame = window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
@@ -101,28 +96,37 @@ export function LandingPage({
     { href: '#extension', label: t('getExtension') },
   ];
 
+  const capabilities = [
+    [Highlighter, 'featureAnnotationsTitle', 'featureAnnotationsBody'],
+    [Languages, 'featureTranslateTitle', 'featureTranslateBody'],
+    [Cloud, 'featureSyncTitle', 'featureSyncBody'],
+    [WifiOff, 'featureOfflineTitle', 'featureOfflineBody'],
+    [Share2, 'featureShareTitle', 'featureShareBody'],
+    [Layers3, 'stepTwoTitle', 'stepTwoBody'],
+  ] as const;
+
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden bg-bg text-fg">
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+    <div className="min-h-[100dvh] overflow-x-hidden bg-bg text-fg antialiased">
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <a
             href="/"
             aria-label="TheardX"
-            className="ts-focus flex shrink-0 items-center gap-2.5 rounded-xl text-[17px] font-semibold tracking-tight text-fg"
+            className="ts-focus flex shrink-0 items-center gap-2 rounded-md text-[15px] font-semibold tracking-tight text-fg"
           >
-            <LogoMark size={28} />
+            <LogoMark size={24} />
             <span>TheardX</span>
           </a>
 
           <nav
-            className="hidden items-center gap-7 text-[13.5px] font-medium text-muted lg:flex"
+            className="hidden items-center gap-6 text-[13px] font-medium text-muted lg:flex"
             aria-label="Site"
           >
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="ts-focus rounded-md px-1 py-1 transition-colors hover:text-fg"
+                className="ts-focus rounded px-1 py-1 transition-colors hover:text-fg"
               >
                 {item.label}
               </a>
@@ -133,22 +137,20 @@ export function LandingPage({
             <LanguageSelector />
             {libraryAvailable ? (
               <a
-                className="ts-focus inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-fg shadow-sm transition hover:opacity-95 sm:px-4"
+                className="ts-focus inline-flex h-9 items-center gap-1.5 rounded-lg bg-fg px-3.5 text-[13px] font-medium text-bg transition hover:opacity-90"
                 href="/"
                 aria-label={t('heroRead')}
               >
-                <BookOpen size={15} />
+                <BookOpen size={14} />
                 <span className="hidden min-[375px]:inline">{t('demoOpenShort')}</span>
-                <ArrowRight className="hidden sm:block" size={14} />
               </a>
             ) : loginAvailable ? (
               <button
                 type="button"
-                className="ts-focus inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-fg shadow-sm transition hover:opacity-95 sm:px-4"
+                className="ts-focus inline-flex h-9 items-center gap-1.5 rounded-lg bg-fg px-3.5 text-[13px] font-medium text-bg transition hover:opacity-90"
                 onClick={() => signInDialog.current?.showModal()}
                 aria-haspopup="dialog"
               >
-                <UserRound size={15} />
                 <span>{t('demoSignInShort')}</span>
                 <ArrowRight className="hidden sm:block" size={14} />
               </button>
@@ -158,9 +160,9 @@ export function LandingPage({
               aria-label={mobileNavOpen ? t('closeMenu') : t('mobileNav')}
               aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((open) => !open)}
-              className="ts-focus inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted hover:text-fg lg:hidden"
+              className="ts-focus inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-muted hover:text-fg lg:hidden"
             >
-              {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+              {mobileNavOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
           </div>
         </div>
@@ -168,15 +170,15 @@ export function LandingPage({
         {mobileNavOpen ? (
           <nav
             aria-label={t('mobileNav')}
-            className="border-t border-line bg-surface px-4 py-3 lg:hidden"
+            className="border-t border-line bg-surface px-4 py-2.5 lg:hidden"
           >
-            <div className="mx-auto flex max-w-7xl flex-col gap-1">
+            <div className="mx-auto flex max-w-6xl flex-col gap-0.5">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileNavOpen(false)}
-                  className="ts-focus rounded-xl px-3 py-2.5 text-sm font-medium text-fg hover:bg-subtle"
+                  className="ts-focus rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-fg hover:bg-subtle"
                 >
                   {item.label}
                 </a>
@@ -184,7 +186,7 @@ export function LandingPage({
               <a
                 href="/privacy"
                 onClick={() => setMobileNavOpen(false)}
-                className="ts-focus rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-subtle hover:text-fg"
+                className="ts-focus rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-muted hover:bg-subtle hover:text-fg"
               >
                 {t('privacyPolicy')}
               </a>
@@ -194,255 +196,172 @@ export function LandingPage({
       </header>
 
       <main>
-        <section className="relative overflow-hidden border-b border-line/70">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_-10%,hsl(var(--ts-accent)/0.12),transparent_70%)]"
-          />
-          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-8 sm:pb-16 sm:pt-10">
-            <div className="mx-auto max-w-3xl text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent-soft px-3.5 py-1 text-[11.5px] font-semibold text-accent">
-                <Sparkles size={13} />
-                {t('homeEyebrow')}
-              </span>
-              <h1 className="mx-auto mt-3 font-serif text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-fg">
-                {t('heroTitle')}
-              </h1>
-              <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-muted sm:text-[16.5px]">
-                {t('heroDescription')}
-              </p>
-              {status ? (
-                <p
-                  role="status"
-                  className="mt-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-fg"
-                >
-                  {status}
+        <section className="border-b border-line">
+          <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-12">
+            <div className="grid items-end gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <h1 className="text-[clamp(1.95rem,4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-fg">
+                  {t('heroTitle')}
+                </h1>
+                <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted sm:text-[16.5px]">
+                  {t('heroDescription')}
                 </p>
-              ) : null}
-              <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row sm:gap-3">
-                {libraryAvailable ? (
-                  <a
-                    href="/"
-                    className="ts-focus inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl bg-accent px-5 py-3 text-[14px] font-semibold text-accent-fg shadow-sm transition hover:opacity-95"
-                  >
-                    <BookOpen size={17} /> {t('heroRead')} <ArrowRight size={15} />
-                  </a>
-                ) : loginAvailable ? (
-                  <button
-                    type="button"
-                    onClick={() => signInDialog.current?.showModal()}
-                    className="ts-focus inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl bg-accent px-5 py-3 text-[14px] font-semibold text-accent-fg shadow-sm transition hover:opacity-95"
-                    aria-haspopup="dialog"
-                  >
-                    <UserRound size={17} /> {t('demoSignInShort')} <ArrowRight size={15} />
-                  </button>
-                ) : (
-                  <span className="inline-flex min-h-11 items-center justify-center gap-2 text-sm text-muted">
-                    <Cloud className="animate-pulse" size={17} /> {t('opening')}
-                  </span>
-                )}
-                <a
-                  href="#extension"
-                  className="ts-focus inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-[14px] font-semibold text-fg shadow-sm transition hover:bg-subtle"
-                >
-                  <Download size={16} />
-                  {t('getExtension')}
-                </a>
               </div>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] text-faint">
-                <LockKeyhole size={13} />
-                {t('demoPrivacyLine')}
+
+              <div className="flex flex-col gap-2.5 lg:col-span-4 lg:items-end">
+                <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+                  {libraryAvailable ? (
+                    <a
+                      href="/"
+                      className="ts-focus inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-fg px-4 text-[13.5px] font-medium text-bg transition hover:opacity-90"
+                    >
+                      {t('heroRead')}
+                      <ArrowRight size={14} />
+                    </a>
+                  ) : loginAvailable ? (
+                    <button
+                      type="button"
+                      onClick={() => signInDialog.current?.showModal()}
+                      className="ts-focus inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-fg px-4 text-[13.5px] font-medium text-bg transition hover:opacity-90"
+                      aria-haspopup="dialog"
+                    >
+                      {t('demoSignInShort')}
+                      <ArrowRight size={14} />
+                    </button>
+                  ) : (
+                    <span className="inline-flex h-10 items-center gap-2 text-sm text-muted">
+                      <Cloud className="animate-pulse" size={16} /> {t('opening')}
+                    </span>
+                  )}
+                  <a
+                    href="#extension"
+                    className="ts-focus inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-[13.5px] font-medium text-fg transition hover:bg-subtle"
+                  >
+                    <Download size={14} />
+                    {t('getExtension')}
+                  </a>
+                </div>
+                <p className="flex items-center gap-1.5 text-[11.5px] text-faint lg:text-right">
+                  <LockKeyhole size={12} className="shrink-0" />
+                  <span>{t('demoPrivacyLine')}</span>
+                </p>
+              </div>
+            </div>
+
+            {status ? (
+              <p
+                role="status"
+                className="mt-5 rounded-lg border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-sm text-fg"
+              >
+                {status}
+              </p>
+            ) : null}
+
+            <div className="mt-7 sm:mt-9">
+              <LandingDemo />
+            </div>
+          </div>
+        </section>
+
+        <section id="decouvrir" className="scroll-mt-16 border-b border-line bg-surface">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <h2 className="max-w-xl text-[24px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[30px]">
+                {t('featureSectionTitle')}
+              </h2>
+              <p className="max-w-sm text-[13.5px] leading-relaxed text-muted">
+                {t('howSubtitle')}
               </p>
             </div>
 
-            <div className="mt-7 sm:mt-10">
-              <LandingDemo />
+            <div className="mt-8 grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+              {capabilities.map(([Icon, title, description]) => (
+                <article
+                  key={title}
+                  className="border-b border-line py-6 sm:pr-6 lg:border-r lg:px-6 lg:first:pl-0 lg:[&:nth-child(3n)]:border-r-0 lg:[&:nth-child(3n+1)]:pl-0"
+                >
+                  <div className="flex items-center gap-2 text-[14.5px] font-semibold text-fg">
+                    <Icon size={15} className="shrink-0 text-muted" />
+                    <h3>{t(title)}</h3>
+                  </div>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{t(description)}</p>
+                </article>
+              ))}
+            </div>
+
+            <div id="fonctionnement" className="mt-10 grid gap-6 md:grid-cols-3">
+              {(
+                [
+                  ['01', 'stepOneTitle', 'stepOneBody'],
+                  ['02', 'stepTwoTitle', 'stepTwoBody'],
+                  ['03', 'stepThreeTitle', 'stepThreeBody'],
+                ] as const
+              ).map(([num, title, description]) => (
+                <div key={title} className="flex gap-3">
+                  <span className="font-mono text-[12px] font-medium text-faint">{num}</span>
+                  <div>
+                    <h3 className="text-[14px] font-semibold text-fg">{t(title)}</h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted">{t(description)}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         <ExtensionShowcase />
 
-        <section id="decouvrir" className="scroll-mt-20 border-b border-line/70 bg-bg px-4 py-14 sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="max-w-2xl">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[.16em] text-accent">
-                TheardX
-              </span>
-              <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[38px]">
-                {t('featureSectionTitle')}
-              </h2>
-            </div>
-
-            <div className="mt-8 grid gap-4 md:grid-cols-6">
-              <article className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm md:col-span-3">
-                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <Highlighter size={20} />
-                </div>
-                <div className="mt-5">
-                  <h3 className="text-[17px] font-semibold tracking-tight text-fg">
-                    {t('featureAnnotationsTitle')}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                    {t('featureAnnotationsBody')}
-                  </p>
-                </div>
-              </article>
-
-              <article className="flex flex-col justify-between rounded-2xl border border-accent/25 bg-accent-soft/45 p-6 shadow-sm md:col-span-3">
-                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-surface text-accent shadow-sm">
-                  <Languages size={20} />
-                </div>
-                <div className="mt-5">
-                  <h3 className="text-[17px] font-semibold tracking-tight text-fg">
-                    {t('featureTranslateTitle')}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                    {t('featureTranslateBody')}
-                  </p>
-                </div>
-              </article>
-
-              <article className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm md:col-span-2">
-                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-subtle text-fg">
-                  <Cloud size={20} />
-                </div>
-                <div className="mt-5">
-                  <h3 className="text-[16px] font-semibold tracking-tight text-fg">
-                    {t('featureSyncTitle')}
-                  </h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
-                    {t('featureSyncBody')}
-                  </p>
-                </div>
-              </article>
-
-              <article className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm md:col-span-2">
-                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-subtle text-fg">
-                  <WifiOff size={20} />
-                </div>
-                <div className="mt-5">
-                  <h3 className="text-[16px] font-semibold tracking-tight text-fg">
-                    {t('featureOfflineTitle')}
-                  </h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
-                    {t('featureOfflineBody')}
-                  </p>
-                </div>
-              </article>
-
-              <article className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm md:col-span-2">
-                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-subtle text-fg">
-                  <Share2 size={20} />
-                </div>
-                <div className="mt-5">
-                  <h3 className="text-[16px] font-semibold tracking-tight text-fg">
-                    {t('featureShareTitle')}
-                  </h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
-                    {t('featureShareBody')}
-                  </p>
-                </div>
-              </article>
-            </div>
-
-            <div
-              id="fonctionnement"
-              className="mt-10 rounded-2xl border border-line bg-subtle/60 p-6 sm:p-8"
-            >
-              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <section id="extension" className="scroll-mt-16 bg-bg px-4 py-14 sm:px-6 sm:py-18">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="grid divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+              <div className="flex flex-col justify-between p-6 sm:p-8">
                 <div>
-                  <h3 className="font-serif text-[22px] font-semibold tracking-tight text-fg sm:text-[26px]">
-                    {t('howTitle')}
-                  </h3>
-                  <p className="mt-1 text-[14px] text-muted">{t('howSubtitle')}</p>
-                </div>
-              </div>
-              <div className="mt-6 grid gap-4 md:grid-cols-3">
-                {(
-                  [
-                    [Puzzle, 'stepOneTitle', 'stepOneBody'],
-                    [Check, 'stepTwoTitle', 'stepTwoBody'],
-                    [Smartphone, 'stepThreeTitle', 'stepThreeBody'],
-                  ] as const
-                ).map(([Icon, title, description], index) => (
-                  <div
-                    key={title}
-                    className="flex gap-3.5 rounded-xl border border-line bg-surface p-4"
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                      <Icon size={18} />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="text-[10.5px] font-semibold uppercase tracking-[.12em] text-faint">
-                        0{index + 1}
-                      </span>
-                      <h4 className="text-[14.5px] font-semibold text-fg">{t(title)}</h4>
-                      <p className="mt-1 text-[13px] leading-relaxed text-muted">
-                        {t(description)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="extension"
-          className="scroll-mt-20 bg-subtle/45 px-4 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20"
-        >
-          <div className="mx-auto max-w-7xl space-y-6">
-            <div className="grid gap-5 lg:grid-cols-2">
-              <div className="flex flex-col justify-between rounded-2xl border border-accent/25 bg-surface p-6 shadow-sm sm:p-8">
-                <div>
-                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                    <MonitorDown size={20} />
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
+                    Desktop · Chromium
                   </span>
-                  <h2 className="mt-5 font-serif text-[24px] font-semibold leading-tight tracking-tight text-fg sm:text-[28px]">
+                  <h2 className="mt-2 text-[22px] font-semibold leading-snug tracking-[-0.02em] text-fg sm:text-[24px]">
                     {t('downloadTitle')}
                   </h2>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
+                  <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
                     {t('downloadBody')}
                   </p>
                 </div>
                 <div className="mt-6">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <a
-                      className="ts-focus inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-semibold text-accent-fg shadow-sm transition hover:opacity-95"
+                      className="ts-focus inline-flex h-10 items-center gap-2 rounded-lg bg-fg px-4 text-[13.5px] font-medium text-bg transition hover:opacity-90"
                       href={extensionDownload}
                       download="theardx-extension.zip"
                     >
-                      <Download size={16} />
+                      <Download size={15} />
                       {t('downloadZip')}
                     </a>
                     <a
-                      className="ts-focus inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-bg px-4 py-2.5 text-[14px] font-semibold text-fg transition hover:bg-subtle"
+                      className="ts-focus inline-flex h-10 items-center gap-1.5 rounded-lg border border-line bg-bg px-4 text-[13.5px] font-medium text-fg transition hover:bg-subtle"
                       href="#installation"
                     >
-                      {t('downloadGuide')} <ArrowRight size={15} />
+                      {t('downloadGuide')} <ArrowRight size={14} />
                     </a>
                   </div>
-                  <p className="mt-3 text-[12.5px] text-faint">{t('browserCompatibility')}</p>
+                  <p className="mt-3 text-[12px] text-faint">{t('browserCompatibility')}</p>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+              <div className="flex flex-col justify-between p-6 sm:p-8">
                 <div>
-                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-subtle text-fg">
-                    <Smartphone size={20} />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-faint">
+                    <Smartphone size={12} /> iOS · Safari PWA
                   </span>
-                  <h2 className="mt-5 font-serif text-[24px] font-semibold leading-tight tracking-tight text-fg sm:text-[28px]">
+                  <h2 className="mt-2 text-[22px] font-semibold leading-snug tracking-[-0.02em] text-fg sm:text-[24px]">
                     {t('iphoneTitle')}
                   </h2>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
+                  <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
                     {t('iphoneBody')}
                   </p>
                 </div>
-                <div className="mt-6 flex items-center gap-2 border-t border-line/70 pt-4 text-[13px] font-medium text-accent">
-                  <LockKeyhole size={15} />
-                  {t('privacyTitle')}
+                <div className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-[12.5px] text-muted">
+                  <LockKeyhole size={14} className="shrink-0 text-faint" />
+                  <span>{t('privacyTitle')}</span>
                 </div>
               </div>
             </div>
@@ -452,28 +371,22 @@ export function LandingPage({
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface px-4 py-12 text-sm text-muted sm:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="sm:col-span-2">
-              <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-fg">
-                <LogoMark size={22} /> TheardX
-              </span>
-              <p className="mt-3 max-w-md text-[13px] leading-relaxed text-muted">
-                {t('privacyBody')}
-              </p>
-            </div>
+      <footer className="border-t border-line bg-surface px-4 py-10 text-[13px] text-muted sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 sm:flex-row sm:items-start">
+          <div className="max-w-md">
+            <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-fg">
+              <LogoMark size={20} /> TheardX
+            </span>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{t('privacyBody')}</p>
+            <p className="mt-3 text-[11.5px] text-faint">{t('footer')}</p>
+          </div>
+          <div className="flex gap-10 text-[12.5px]">
             <div>
-              <h3 className="text-[11px] font-semibold uppercase tracking-[.12em] text-faint">
-                {t('footerNav')}
-              </h3>
-              <ul className="mt-3 space-y-2 text-[13px]">
+              <h3 className="font-medium text-fg">{t('footerNav')}</h3>
+              <ul className="mt-2 space-y-1.5">
                 {navItems.map((item) => (
                   <li key={item.href}>
-                    <a
-                      href={item.href}
-                      className="ts-focus rounded underline-offset-4 hover:text-fg hover:underline"
-                    >
+                    <a href={item.href} className="ts-focus hover:text-fg hover:underline">
                       {item.label}
                     </a>
                   </li>
@@ -481,33 +394,25 @@ export function LandingPage({
               </ul>
             </div>
             <div>
-              <h3 className="text-[11px] font-semibold uppercase tracking-[.12em] text-faint">
-                {t('footerLegal')}
-              </h3>
-              <ul className="mt-3 space-y-2 text-[13px]">
+              <h3 className="font-medium text-fg">{t('footerLegal')}</h3>
+              <ul className="mt-2 space-y-1.5">
                 <li>
-                  <a
-                    className="ts-focus rounded underline-offset-4 hover:text-fg hover:underline"
-                    href="/privacy"
-                  >
+                  <a href="/privacy" className="ts-focus hover:text-fg hover:underline">
                     {t('privacyPolicy')}
                   </a>
                 </li>
                 <li>
                   <a
-                    className="ts-focus rounded underline-offset-4 hover:text-fg hover:underline"
                     href="https://github.com/lp460/TheardX/issues/new/choose"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="ts-focus hover:text-fg hover:underline"
                   >
                     {t('reportIssue')}
                   </a>
                 </li>
               </ul>
             </div>
-          </div>
-          <div className="mt-8 border-t border-line/70 pt-6 text-[12px] text-faint">
-            {t('footer')}
           </div>
         </div>
       </footer>
@@ -517,14 +422,14 @@ export function LandingPage({
           ref={signInDialog}
           aria-labelledby="provider-choice-title"
           aria-describedby="provider-choice-description"
-          className="m-auto w-[min(92vw,440px)] max-w-none rounded-2xl border border-line bg-surface p-5 text-fg shadow-float backdrop:bg-black/50 backdrop:backdrop-blur-xs sm:p-7"
+          className="m-auto w-[min(92vw,420px)] max-w-none rounded-xl border border-line bg-surface p-5 text-fg shadow-float backdrop:bg-black/45 sm:p-6"
           onClick={(event) => {
             if (event.target === event.currentTarget) event.currentTarget.close();
           }}
         >
-          <div className="mb-5 flex items-start justify-between gap-4">
+          <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <h2 id="provider-choice-title" className="text-lg font-semibold tracking-tight">
+              <h2 id="provider-choice-title" className="text-[17px] font-semibold tracking-tight">
                 {t('demoSignInShort')}
               </h2>
               <p
@@ -538,29 +443,29 @@ export function LandingPage({
               type="button"
               aria-label={t('dialogClose')}
               onClick={() => signInDialog.current?.close()}
-              className="ts-focus inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-subtle hover:text-fg"
+              className="ts-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-fg"
             >
-              <X size={18} />
+              <X size={17} />
             </button>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {googleAvailable ? (
               <a
                 href="/api/auth/google/login"
-                className="ts-focus flex min-h-14 items-center gap-3.5 rounded-xl border border-line bg-bg px-4 py-3 text-[14px] font-semibold text-fg transition hover:border-accent/50 hover:bg-accent-soft/40"
+                className="ts-focus flex min-h-12 items-center gap-3 rounded-lg border border-line bg-bg px-3.5 py-2.5 text-[13.5px] font-medium text-fg transition hover:border-fg/30 hover:bg-subtle"
               >
                 <GoogleMark />
                 <span className="flex-1">{t('signInGoogle')}</span>
-                <ArrowRight size={16} className="text-muted" />
+                <ArrowRight size={15} className="text-muted" />
               </a>
             ) : null}
             <a
               href="/api/auth/login"
-              className="ts-focus flex min-h-14 items-center gap-3.5 rounded-xl border border-line bg-bg px-4 py-3 text-[14px] font-semibold text-fg transition hover:border-accent/50 hover:bg-accent-soft/40"
+              className="ts-focus flex min-h-12 items-center gap-3 rounded-lg border border-line bg-bg px-3.5 py-2.5 text-[13.5px] font-medium text-fg transition hover:border-fg/30 hover:bg-subtle"
             >
               <GitHubMark />
               <span className="flex-1">{t('signIn')}</span>
-              <ArrowRight size={16} className="text-muted" />
+              <ArrowRight size={15} className="text-muted" />
             </a>
           </div>
         </dialog>

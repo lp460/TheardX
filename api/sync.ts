@@ -1,4 +1,11 @@
-import { json, readSession, sameOrigin, unauthorized, type WebSession } from '../server/session.js';
+import {
+  clearSessionCookie,
+  json,
+  readSession,
+  sameOrigin,
+  unauthorized,
+  type WebSession,
+} from '../server/session.js';
 
 const API = 'https://api.github.com';
 const FILE = 'threadshelf/library.json';
@@ -34,16 +41,33 @@ export default {
 
     const repo = `${session.login}/threadshelf-data`;
     const metaResponse = await github(session, `/repos/${repo}`);
-    if (!metaResponse.ok)
+    if (!metaResponse.ok) {
+      if (metaResponse.status === 401) {
+        return new Response(
+          JSON.stringify({
+            error: 'Session GitHub expirée ou révoquée. Reconnectez-vous avec GitHub.',
+          }),
+          {
+            status: 401,
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store',
+              'X-Content-Type-Options': 'nosniff',
+              'Set-Cookie': clearSessionCookie(request),
+            },
+          },
+        );
+      }
       return json(
         {
           error:
             metaResponse.status === 404
               ? 'Bibliothèque GitHub introuvable. Activez la synchronisation depuis l’extension ou importez une sauvegarde JSON.'
-              : 'GitHub refuse l’accès à la bibliothèque.',
+              : 'GitHub refuse l’accès au dépôt threadshelf-data. Vérifiez que TheardX est autorisé sur ce dépôt privé ou reconnectez-vous.',
         },
         metaResponse.status,
       );
+    }
     const meta = (await metaResponse.json()) as {
       private: boolean;
       default_branch: string;

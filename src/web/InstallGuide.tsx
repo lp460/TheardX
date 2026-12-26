@@ -144,24 +144,24 @@ export function InstallGuide() {
   return (
     <section
       id="installation"
-      className="scroll-mt-20 rounded-2xl border border-line bg-surface p-5 text-fg shadow-sm sm:p-8"
+      className="scroll-mt-16 rounded-xl border border-line bg-surface p-5 text-fg sm:p-8"
     >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.14em] text-accent">
-            <Puzzle size={15} />
+          <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-faint">
+            <Puzzle size={13} />
             {labels.eyebrow}
           </div>
-          <h2 className="mt-2 font-serif text-[24px] font-semibold leading-tight tracking-tight sm:text-[31px]">
+          <h2 className="mt-1.5 text-[22px] font-semibold leading-snug tracking-[-0.02em] sm:text-[26px]">
             {labels.title}
           </h2>
-          <p className="mt-2 text-[14px] leading-relaxed text-muted">{labels.description}</p>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{labels.description}</p>
         </div>
 
         <div
           role="tablist"
           aria-label={labels.select}
-          className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-bg p-1"
+          className="inline-flex flex-wrap gap-0.5 rounded-lg border border-line bg-bg p-0.5"
         >
           {browsers.map((item) => (
             <button
@@ -174,7 +174,7 @@ export function InstallGuide() {
                 setBrowser(item.id);
                 setCopied(false);
               }}
-              className={`ts-focus min-h-9 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition ${browser === item.id ? 'bg-accent text-accent-fg shadow-xs' : 'text-muted hover:bg-surface hover:text-fg'}`}
+              className={`ts-focus min-h-8 rounded-md px-3 py-1 text-[12.5px] font-medium transition ${browser === item.id ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}
             >
               {item.name}
             </button>
@@ -182,35 +182,35 @@ export function InstallGuide() {
         </div>
       </div>
 
-      <div role="tabpanel" aria-label={current.name} className="mt-6 grid gap-3.5 md:grid-cols-2">
-        <div className="flex gap-3.5 rounded-xl border border-line bg-bg p-4">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-            1
-          </span>
+      <div
+        role="tabpanel"
+        aria-label={current.name}
+        className="mt-6 grid border-t border-line md:grid-cols-2"
+      >
+        <div className="flex gap-3 border-b border-line py-5 md:border-r md:pr-6">
+          <span className="font-mono text-[12px] font-medium text-faint">01</span>
           <div className="min-w-0">
             <h3 className="text-[14px] font-semibold text-fg">{labels.stepOneTitle}</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">{labels.stepOne}</p>
             <a
               href="/downloads/threadshelf-extension.zip"
               download="theardx-extension.zip"
-              className="ts-focus mt-3 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[12px] font-semibold text-accent-fg hover:opacity-95"
+              className="ts-focus mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-fg px-3 text-[12px] font-medium text-bg hover:opacity-90"
             >
-              <Download size={14} />
+              <Download size={13} />
               {labels.downloaded}
             </a>
           </div>
         </div>
 
-        <div className="flex gap-3.5 rounded-xl border border-line bg-bg p-4">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-            2
-          </span>
+        <div className="flex gap-3 border-b border-line py-5 md:pl-6">
+          <span className="font-mono text-[12px] font-medium text-faint">02</span>
           <div className="min-w-0 flex-1">
             <h3 className="text-[14px] font-semibold text-fg">{labels.stepTwoTitle}</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">{labels.stepTwo}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <code
-                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12.5px] font-semibold text-accent"
+                className="rounded-md border border-line bg-bg px-2.5 py-1 font-mono text-[12px] font-medium text-fg"
                 data-testid="install-address"
               >
                 {current.address}
@@ -218,7 +218,7 @@ export function InstallGuide() {
               <button
                 type="button"
                 onClick={copyAddress}
-                className="ts-focus inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-fg hover:bg-subtle"
+                className="ts-focus inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-bg px-2.5 text-[12px] font-medium text-fg hover:bg-subtle"
               >
                 {copied ? <Check size={13} className="text-success" /> : <Clipboard size={13} />}
                 {copied ? labels.copied : labels.copy}
@@ -233,20 +233,16 @@ export function InstallGuide() {
           </div>
         </div>
 
-        <div className="flex gap-3.5 rounded-xl border border-line bg-bg p-4">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-            3
-          </span>
+        <div className="flex gap-3 border-b border-line py-5 md:border-b-0 md:border-r md:pr-6">
+          <span className="font-mono text-[12px] font-medium text-faint">03</span>
           <div>
             <h3 className="text-[14px] font-semibold text-fg">{labels.stepThreeTitle}</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">{labels.stepThree}</p>
           </div>
         </div>
 
-        <div className="flex gap-3.5 rounded-xl border border-line bg-bg p-4">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-            4
-          </span>
+        <div className="flex gap-3 py-5 md:pl-6">
+          <span className="font-mono text-[12px] font-medium text-faint">04</span>
           <div>
             <h3 className="text-[14px] font-semibold text-fg">{labels.stepFourTitle}</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">{labels.stepFour}</p>
@@ -259,37 +255,36 @@ export function InstallGuide() {
               rel="noopener noreferrer"
               className="ts-focus mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent hover:underline"
             >
-              <ExternalLink size={13} />
+              <ExternalLink size={12} />
               {labels.openDocs} · {current.name}
             </a>
           </div>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-2">
-        <p className="flex gap-2.5 rounded-xl border border-line/70 bg-subtle/60 p-3.5 text-[12px] leading-relaxed text-muted">
-          <FolderOpen size={15} className="mt-0.5 shrink-0 text-accent" />
+      <div className="mt-4 grid gap-3 border-t border-line pt-4 md:grid-cols-2">
+        <p className="flex gap-2 text-[12px] leading-relaxed text-muted">
+          <FolderOpen size={14} className="mt-0.5 shrink-0 text-faint" />
           {labels.note}
         </p>
-        <p className="flex gap-2.5 rounded-xl border border-line/70 bg-subtle/60 p-3.5 text-[12px] leading-relaxed text-muted">
-          <Info size={15} className="mt-0.5 shrink-0 text-success" />
+        <p className="flex gap-2 text-[12px] leading-relaxed text-muted">
+          <Info size={14} className="mt-0.5 shrink-0 text-faint" />
           {labels.ios}
         </p>
       </div>
 
-      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-success/25 bg-success/[0.06] p-4 sm:flex-row sm:items-center">
-        <Check className="shrink-0 text-success" size={18} />
+      <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <h3 className="text-[13.5px] font-semibold text-fg">{labels.firstSaveTitle}</h3>
+          <h3 className="text-[13px] font-semibold text-fg">{labels.firstSaveTitle}</h3>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{labels.firstSave}</p>
         </div>
         <a
           href="https://github.com/lp460/TheardX/issues/new/choose"
           target="_blank"
           rel="noopener noreferrer"
-          className="ts-focus inline-flex min-h-9 shrink-0 items-center gap-1.5 self-start rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-fg hover:bg-subtle sm:self-center"
+          className="ts-focus inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-md border border-line bg-bg px-3 text-[12px] font-medium text-fg hover:bg-subtle sm:self-center"
         >
-          <ExternalLink size={13} />
+          <ExternalLink size={12} />
           {labels.reportIssue}
         </a>
       </div>

@@ -142,29 +142,19 @@ export function LandingDemo() {
   };
 
   return (
-    <section id="apercu" aria-label={t('demoAria')} className="relative scroll-mt-20">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11.5px] font-medium text-fg shadow-xs">
-          <span className="size-2 rounded-full bg-success" />
-          {t('demoBadge')}
-        </span>
-        <span className="text-[12px] text-muted">{labels.preview}</span>
-      </div>
-
+    <section id="apercu" aria-label={t('demoAria')} className="relative scroll-mt-16">
       <div
         data-testid="landing-demo"
-        className="overflow-hidden rounded-2xl border border-line bg-surface text-fg shadow-float"
+        className="overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-pop"
       >
-        <div className="flex h-10 items-center gap-3 border-b border-line bg-subtle/70 px-4">
-          <div className="flex gap-1.5" aria-hidden="true">
+        <div className="flex h-9 items-center justify-between gap-3 border-b border-line bg-bg px-3.5">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
             <span className="size-2.5 rounded-full bg-line" />
             <span className="size-2.5 rounded-full bg-line" />
             <span className="size-2.5 rounded-full bg-line" />
           </div>
-          <span className="mx-auto rounded-md border border-line bg-surface px-5 py-0.5 text-[11px] font-medium text-muted">
-            theard-x.vercel.app
-          </span>
-          <span className="w-9" />
+          <span className="truncate font-mono text-[11px] text-muted">theard-x.vercel.app</span>
+          <span className="hidden text-[11px] text-faint sm:inline">{t('demoBadge')}</span>
         </div>
 
         <div className="relative flex h-[560px] min-w-0 sm:h-[620px]">

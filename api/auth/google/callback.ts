@@ -43,11 +43,16 @@ export default {
         expires_in?: number;
         scope?: string;
       };
-      if (
-        !tokens.access_token ||
-        !tokens.refresh_token ||
-        !tokens.scope?.split(' ').includes('https://www.googleapis.com/auth/drive.file')
-      )
+      if (!tokens.scope?.split(' ').includes('https://www.googleapis.com/auth/drive.file')) {
+        return new Response(
+          'Accès Google Drive non coché. Recommencez depuis TheardX et cochez la case d’autorisation Google Drive sur l’écran Google.',
+          {
+            status: 400,
+            headers: { 'Cache-Control': 'no-store' },
+          },
+        );
+      }
+      if (!tokens.access_token || !tokens.refresh_token)
         throw new Error('Google Drive access and offline refresh are required');
       const identityResponse = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
         headers: { Authorization: `Bearer ${tokens.access_token}` },

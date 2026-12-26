@@ -1,3 +1,5 @@
+import { repository } from '@/storage/repository';
+
 const ACCOUNT_KEY = 'threadshelf.web.account';
 const LOGGED_OUT_KEY = 'threadshelf.web.logged-out';
 const ACCOUNT_INFO_KEY = 'threadshelf.web.account-info';
@@ -10,10 +12,19 @@ export interface WebIdentity {
 
 export type WebAuth =
   | {
-      phase: 'loading' | 'signed-out' | 'account-mismatch';
+      phase: 'loading' | 'signed-out';
       login: null;
       provider: null;
       accountId: null;
+    }
+  | {
+      phase: 'account-mismatch';
+      login: null;
+      provider: null;
+      accountId: null;
+      previousAccount: string;
+      incomingLogin: string;
+      incomingProvider: 'github' | 'google';
     }
   | ({ phase: 'online' | 'offline' } & WebIdentity);
 
@@ -43,7 +54,15 @@ export async function resolveWebAuth(): Promise<WebAuth> {
     const accountId = data.accountId ?? `github:${data.login.toLowerCase()}`;
     // Compatibility with the original GitHub-only account marker.
     if (account && account !== accountId && !(provider === 'github' && account === data.login))
-      return { phase: 'account-mismatch', login: null, provider: null, accountId: null };
+      return {
+        phase: 'account-mismatch',
+        login: null,
+        provider: null,
+        accountId: null,
+        previousAccount: account,
+        incomingLogin: data.login,
+        incomingProvider: provider,
+      };
     const identity: WebIdentity = { login: data.login, provider, accountId };
     localStorage.setItem(ACCOUNT_KEY, accountId);
     localStorage.setItem(ACCOUNT_INFO_KEY, JSON.stringify(identity));
@@ -67,6 +86,14 @@ export async function signOut(): Promise<void> {
   const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
   if (!response.ok) throw new Error('Déconnexion impossible. Réessayez.');
   localStorage.setItem(LOGGED_OUT_KEY, '1');
+}
+
+/** Clear only this browser's local library cache so the user can switch to the newly signed-in account. */
+export async function resetLocalAccountForSwitch(): Promise<void> {
+  await repository.clearAll();
+  localStorage.removeItem(ACCOUNT_KEY);
+  localStorage.removeItem(ACCOUNT_INFO_KEY);
+  localStorage.removeItem(LOGGED_OUT_KEY);
 }
 
 /** Existing local data are not destroyed; other cloud accounts must use a separate browser profile. */
