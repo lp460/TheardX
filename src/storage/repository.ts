@@ -21,7 +21,7 @@ import { autoEntryTitle, GENERIC_TITLE_RE } from '@/utils/text';
 import { canonicalTweetUrl } from '@/utils/url';
 import { fromStoredTweet, getDb, toStoredTweet, type ThreadShelfDB } from './db';
 import { buildSearchText } from './search';
-import { addTombstones } from './tombstones';
+import { addTombstones, readTombstones, TOMBSTONES_KEY } from './tombstones';
 import type { PostTranslation } from '@/translate/engine';
 
 export interface CaptureOptions {
@@ -712,6 +712,59 @@ export class Repository {
         return orphan.length;
       },
     );
+  }
+
+  /**
+   * Clears only this browser's local database without recording deletion tombstones.
+   * Used when switching cloud accounts on a device so the previous account's remote backup is never wiped.
+   */
+  async resetLocalStore(): Promise<void> {
+    const db = this.db;
+    await db.transaction(
+      'rw',
+      [
+        db.entries,
+        db.tweets,
+        db.relations,
+        db.media,
+        db.collections,
+        db.categories,
+        db.annotations,
+        db.meta,
+        db.translations,
+      ],
+      async () => {
+        await Promise.all([
+          db.entries.clear(),
+          db.tweets.clear(),
+          db.relations.clear(),
+          db.media.clear(),
+          db.collections.clear(),
+          db.categories.clear(),
+          db.annotations.clear(),
+          db.translations.clear(),
+          db.meta.clear(),
+        ]);
+      },
+    );
+  }
+
+  /**
+   * One-time recovery guard: if a browser is completely empty locally yet holds bulk tombstones
+   * left behind by an earlier account-switch bug, clear those local tombstones before syncing.
+   */
+  async clearOrphanSwitchTombstones(): Promise<boolean> {
+    const db = this.db;
+    const [entryCount, collectionCount, categoryCount] = await Promise.all([
+      db.entries.count(),
+      db.collections.count(),
+      db.categories.count(),
+    ]);
+    if (entryCount > 0 || collectionCount > 0 || categoryCount > 0) return false;
+    const tombstones = await readTombstones(db);
+    if (Object.keys(tombstones).length < 20) return false;
+    await db.meta.delete(TOMBSTONES_KEY);
+    return true;
   }
 
   /** Erases the library. Deletion markers are kept so a synchronised library is erased everywhere. */

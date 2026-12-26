@@ -123,6 +123,15 @@ export function syncWebNow(): Promise<void> {
   inFlight = (async () => {
     emit({ phase: 'running', lastSyncAt: state.lastSyncAt, error: null });
     try {
+      const cleanupKey = 'threadshelf.web.tombstone-cleanup-v1';
+      try {
+        if (localStorage.getItem(cleanupKey) !== '1') {
+          await repository.clearOrphanSwitchTombstones();
+          localStorage.setItem(cleanupKey, '1');
+        }
+      } catch {
+        /* Storage access is optional in private browsing. */
+      }
       let result: SyncResult;
       if (identity.provider === 'google') {
         if (!googleModeKnown) {

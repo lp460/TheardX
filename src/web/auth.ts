@@ -88,9 +88,9 @@ export async function signOut(): Promise<void> {
   localStorage.setItem(LOGGED_OUT_KEY, '1');
 }
 
-/** Clear only this browser's local library cache so the user can switch to the newly signed-in account. */
+/** Clear only this browser's local library cache (without tombstones) so the user can switch accounts safely. */
 export async function resetLocalAccountForSwitch(): Promise<void> {
-  await repository.clearAll();
+  await repository.resetLocalStore();
   localStorage.removeItem(ACCOUNT_KEY);
   localStorage.removeItem(ACCOUNT_INFO_KEY);
   localStorage.removeItem(LOGGED_OUT_KEY);
