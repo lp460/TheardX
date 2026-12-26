@@ -8,6 +8,7 @@
  */
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -34,6 +35,12 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
 const started = Date.now();
+const translationFlag = process.env.VITE_THEARDX_LOCAL_TRANSLATION === '1';
+const translationAssets = resolve(root, 'public/translation');
+if (translationFlag && !existsSync(resolve(translationAssets, 'manifest.json')))
+  throw new Error('Run scripts/prepare-local-translation.mjs before enabling the experimental engine.');
+if (!translationFlag && existsSync(translationAssets))
+  throw new Error('Remove public/translation or explicitly enable the experimental engine.');
 
 // 1. Pages
 await build({

@@ -8,3 +8,7 @@ playwright-report
 .DS_Store
 test-results-real
 dist-web/
+
+# Locally prepared experimental translation assets, never commit binary models.
+public/translation/
+public/translation.tmp/

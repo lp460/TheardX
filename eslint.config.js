@@ -5,7 +5,7 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'dist-web', 'node_modules', 'playwright-report', 'test-results', 'artifacts', 'coverage', 'web/service-worker.template.js'],
+    ignores: ['dist', 'dist-web', 'node_modules', 'playwright-report', 'test-results', 'artifacts', 'coverage', 'web/service-worker.template.js', 'public/translation/**', 'public/translation.tmp/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

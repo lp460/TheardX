@@ -3,9 +3,9 @@ import {
   Download,
   HardDrive,
   Keyboard,
+  Languages,
   Monitor,
   Moon,
-  Sparkles,
   Sun,
   Trash2,
   Upload,
@@ -15,6 +15,11 @@ import { exportLibrary, importLibrary, ImportError, type ImportReport } from '@/
 import { repository } from '@/storage/repository';
 import { replaceSettings } from '@/settings/store';
 import type { Settings } from '@/settings/schema';
+import {
+  clearLocalModelCache,
+  localModelCacheStats,
+  localTranslationEnabled,
+} from '@/translate/local';
 import { detectCapabilities, shortcutsUrl } from '@/utils/browser';
 import { downloadFile } from '@/utils/download';
 import { formatBytes, isoDay } from '@/utils/format';
@@ -149,8 +154,13 @@ export function SettingsPanel() {
   const [report, setReport] = useState<ImportReport | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [modelCache, setModelCache] = useState<{ files: number; bytes: number }>({ files: 0, bytes: 0 });
   const caps = detectCapabilities();
   const isWeb = typeof chrome === 'undefined' || !chrome.runtime?.id;
+
+  useEffect(() => {
+    void localModelCacheStats().then(setModelCache);
+  }, []);
 
   if (!loaded)
     return (
@@ -361,6 +371,35 @@ export function SettingsPanel() {
           />
         </Row>
         <StorageMeter />
+        {localTranslationEnabled() || modelCache.files > 0 ? (
+          <Row
+            label="Modèles de traduction locaux"
+            description={
+              modelCache.files > 0
+                ? `${modelCache.files} fichier(s) en cache (${formatBytes(modelCache.bytes)}). Supprimer les modèles ne touche ni à votre bibliothèque ni à vos annotations.`
+                : 'Téléchargés à la demande pour traduire gratuitement hors Chrome, puis conservés hors ligne.'
+            }
+          >
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={modelCache.files === 0 || busy === 'clear-models'}
+              loading={busy === 'clear-models'}
+              onClick={async () => {
+                setBusy('clear-models');
+                try {
+                  await clearLocalModelCache();
+                  setModelCache({ files: 0, bytes: 0 });
+                  toast.success('Modèles de traduction supprimés');
+                } finally {
+                  setBusy(null);
+                }
+              }}
+            >
+              <Trash2 size={13} /> Vider les modèles
+            </Button>
+          </Row>
+        ) : null}
       </Section>
 
       {isWeb ? <WebSyncSettings /> : <SyncSettings />}
@@ -469,11 +508,12 @@ export function SettingsPanel() {
         </p>
       </Section> : null}
 
-      <Section title="Fonctions IA (facultatives)" icon={<Sparkles size={15} />}>
+      <Section title="Traduction locale & confidentialité" icon={<Languages size={15} />}>
         <p className="py-2.5 text-[12.5px] leading-relaxed text-muted">
-          Résumé, traduction ou catégorisation pourront être ajoutés via un fournisseur de votre
-          choix. Aucun fournisseur n’est configuré : aucun contenu n’est jamais envoyé à un service
-          d’IA sans votre consentement explicite.
+          Sur Chrome 138+, TheardX utilise le traducteur intégré du navigateur. Sur les autres
+          navigateurs (Safari, Firefox, Brave, Arc, Edge), le moteur local Bergamot WASM traduit
+          gratuitement sur votre appareil après téléchargement des modèles à la demande. Aucun texte
+          n’est envoyé à un serveur tiers sans votre accord explicite.
         </p>
       </Section>
 

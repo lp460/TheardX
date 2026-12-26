@@ -107,6 +107,10 @@ describe('language detection', () => {
     expect(guessLanguage('Le modèle est rapide et la qualité est bonne pour les tests')).toBe('fr');
     expect(guessLanguage('The model is fast and the quality is good for this test')).toBe('en');
     expect(guessLanguage('Привет, как дела у тебя сегодня')).toBe('ru');
+    expect(guessLanguage('日本語です')).toBe('ja');
+    expect(guessLanguage('한국어')).toBe('ko');
+    expect(guessLanguage('繁體中文')).toBe('zh-Hant');
+    expect(sourceLanguage(tweet('tw', { lang: 'zh-TW' }))).toBe('zh-Hant');
   });
   it('ignores X pseudo-codes', () => {
     expect(isUsableCode('zh')).toBe(true);
@@ -160,18 +164,21 @@ describe('on-device translation', () => {
       text: '',
       articleTitle: '[fr] 标题在这里',
     });
-    expect(r.blocks).toEqual(['[fr] 现在，大多数代理', null, '[fr] 一\n二', null]);
+    expect(r.blocks).toEqual(['[fr] 现在，大多数[fr] 代理', null, '[fr] 一\n[fr] 二', null]);
     expect(calls.some((c) => c.includes('npm install'))).toBe(false);
     expect(progress.at(-1)).toBe(5);
 
     const view = applyTranslations(bundleOf([article, french]), { [r.key]: r }, 'fr');
     const a = view.tweets['2']!.article!;
     expect(a.title).toBe('[fr] 标题在这里');
+    expect(a.blocks[0]).toEqual({ t: 'paragraph', text: [
+      { t: 'text', v: '[fr] 现在，大多数' }, { t: 'text', v: '[fr] 代理', b: true },
+    ] });
     expect(a.blocks[1]).toEqual({ t: 'code', code: 'npm install', lang: 'bash' });
     expect(a.blocks[2]).toEqual({
       t: 'list',
       ordered: false,
-      items: [[{ t: 'text', v: '[fr] 一' }], [{ t: 'text', v: '二' }]],
+      items: [[{ t: 'text', v: '[fr] 一' }], [{ t: 'text', v: '[fr] 二' }]],
     });
     expect(view.tweets['3']).toBe(french);
     expect(view.entry.title).toBe('[fr] 标题在这里');

@@ -1,0 +1,224 @@
+{
+  "en-fr": {
+    "model": "model.enfr.intgemm.alphas.bin",
+    "lex": "lex.50.50.enfr.s2t.bin",
+    "vocabs": [
+      "vocab.enfr.spm"
+    ]
+  },
+  "fr-en": {
+    "model": "model.fren.intgemm.alphas.bin",
+    "lex": "lex.50.50.fren.s2t.bin",
+    "vocabs": [
+      "vocab.fren.spm"
+    ]
+  },
+  "en-es": {
+    "model": "model.enes.intgemm.alphas.bin",
+    "lex": "lex.50.50.enes.s2t.bin",
+    "vocabs": [
+      "vocab.enes.spm"
+    ]
+  },
+  "es-en": {
+    "model": "model.esen.intgemm.alphas.bin",
+    "lex": "lex.50.50.esen.s2t.bin",
+    "vocabs": [
+      "vocab.esen.spm"
+    ]
+  },
+  "en-de": {
+    "model": "model.ende.intgemm.alphas.bin",
+    "lex": "lex.50.50.ende.s2t.bin",
+    "vocabs": [
+      "vocab.ende.spm"
+    ]
+  },
+  "de-en": {
+    "model": "model.deen.intgemm.alphas.bin",
+    "lex": "lex.50.50.deen.s2t.bin",
+    "vocabs": [
+      "vocab.deen.spm"
+    ]
+  },
+  "en-it": {
+    "model": "model.enit.intgemm.alphas.bin",
+    "lex": "lex.50.50.enit.s2t.bin",
+    "vocabs": [
+      "vocab.enit.spm"
+    ]
+  },
+  "it-en": {
+    "model": "model.iten.intgemm.alphas.bin",
+    "lex": "lex.50.50.iten.s2t.bin",
+    "vocabs": [
+      "vocab.iten.spm"
+    ]
+  },
+  "en-pt": {
+    "model": "model.enpt.intgemm.alphas.bin",
+    "lex": "lex.50.50.enpt.s2t.bin",
+    "vocabs": [
+      "vocab.enpt.spm"
+    ]
+  },
+  "pt-en": {
+    "model": "model.pten.intgemm.alphas.bin",
+    "lex": "lex.50.50.pten.s2t.bin",
+    "vocabs": [
+      "vocab.pten.spm"
+    ]
+  },
+  "en-nl": {
+    "model": "model.ennl.intgemm.alphas.bin",
+    "lex": "lex.50.50.ennl.s2t.bin",
+    "vocabs": [
+      "vocab.ennl.spm"
+    ]
+  },
+  "nl-en": {
+    "model": "model.nlen.intgemm.alphas.bin",
+    "lex": "lex.50.50.nlen.s2t.bin",
+    "vocabs": [
+      "vocab.nlen.spm"
+    ]
+  },
+  "en-ja": {
+    "model": "model.enja.intgemm.alphas.bin",
+    "lex": "lex.50.50.enja.s2t.bin",
+    "vocabs": [
+      "srcvocab.enja.spm",
+      "trgvocab.enja.spm"
+    ]
+  },
+  "ja-en": {
+    "model": "model.jaen.intgemm.alphas.bin",
+    "lex": "lex.50.50.jaen.s2t.bin",
+    "vocabs": [
+      "vocab.jaen.spm"
+    ]
+  },
+  "en-zh": {
+    "model": "model.enzh.intgemm.alphas.bin",
+    "lex": "lex.50.50.enzh.s2t.bin",
+    "vocabs": [
+      "srcvocab.enzh.spm",
+      "trgvocab.enzh.spm"
+    ]
+  },
+  "zh-en": {
+    "model": "model.zhen.intgemm.alphas.bin",
+    "lex": "lex.50.50.zhen.s2t.bin",
+    "vocabs": [
+      "vocab.zhen.spm"
+    ]
+  },
+  "en-zh-Hant": {
+    "model": "model.enzh_hant.intgemm.alphas.bin",
+    "lex": "lex.50.50.enzh_hant.s2t.bin",
+    "vocabs": [
+      "srcvocab.enzh_hant.spm",
+      "trgvocab.enzh_hant.spm"
+    ]
+  },
+  "zh-Hant-en": {
+    "model": "model.zh_hanten.intgemm.alphas.bin",
+    "lex": "lex.50.50.zh_hanten.s2t.bin",
+    "vocabs": [
+      "srcvocab.zh_hanten.spm",
+      "trgvocab.zh_hanten.spm"
+    ]
+  },
+  "en-ko": {
+    "model": "model.enko.intgemm.alphas.bin",
+    "lex": "lex.50.50.enko.s2t.bin",
+    "vocabs": [
+      "srcvocab.enko.spm",
+      "trgvocab.enko.spm"
+    ]
+  },
+  "ko-en": {
+    "model": "model.koen.intgemm.alphas.bin",
+    "lex": "lex.50.50.koen.s2t.bin",
+    "vocabs": [
+      "vocab.koen.spm"
+    ]
+  },
+  "ru-en": {
+    "model": "model.ruen.intgemm.alphas.bin",
+    "lex": "lex.50.50.ruen.s2t.bin",
+    "vocabs": [
+      "vocab.ruen.spm"
+    ]
+  },
+  "ar-en": {
+    "model": "model.aren.intgemm.alphas.bin",
+    "lex": "lex.50.50.aren.s2t.bin",
+    "vocabs": [
+      "vocab.aren.spm"
+    ]
+  },
+  "pl-en": {
+    "model": "model.plen.intgemm.alphas.bin",
+    "lex": "lex.50.50.plen.s2t.bin",
+    "vocabs": [
+      "vocab.plen.spm"
+    ]
+  },
+  "tr-en": {
+    "model": "model.tren.intgemm.alphas.bin",
+    "lex": "lex.50.50.tren.s2t.bin",
+    "vocabs": [
+      "vocab.tren.spm"
+    ]
+  },
+  "uk-en": {
+    "model": "model.uken.intgemm.alphas.bin",
+    "lex": "lex.50.50.uken.s2t.bin",
+    "vocabs": [
+      "vocab.uken.spm"
+    ]
+  },
+  "vi-en": {
+    "model": "model.vien.intgemm.alphas.bin",
+    "lex": "lex.50.50.vien.s2t.bin",
+    "vocabs": [
+      "vocab.vien.spm"
+    ]
+  },
+  "th-en": {
+    "model": "model.then.intgemm.alphas.bin",
+    "lex": "lex.50.50.then.s2t.bin",
+    "vocabs": [
+      "vocab.then.spm"
+    ]
+  },
+  "id-en": {
+    "model": "model.iden.intgemm.alphas.bin",
+    "lex": "lex.50.50.iden.s2t.bin",
+    "vocabs": [
+      "vocab.iden.spm"
+    ]
+  },
+  "hi-en": {
+    "model": "model.hien.intgemm.alphas.bin",
+    "lex": "lex.50.50.hien.s2t.bin",
+    "vocabs": [
+      "vocab.hien.spm"
+    ]
+  },
+  "he-en": {
+    "model": "model.heen.intgemm.alphas.bin",
+    "lex": "lex.50.50.heen.s2t.bin",
+    "vocabs": [
+      "vocab.heen.spm"
+    ]
+  },
+  "sv-en": {
+    "model": "model.sven.intgemm.alphas.bin",
+    "lex": "lex.50.50.sven.s2t.bin",
+    "vocabs": [
+      "vocab.sven.spm"
+    ]
+  }
+}

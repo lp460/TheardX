@@ -27,7 +27,9 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run validate && npm run test:e2e",
     "test:real": "playwright test -c playwright.real.config.ts",
     "release": "node scripts/release.mjs",
-    "store:assets": "npm run build && tsx scripts/store-assets.mjs"
+    "store:assets": "npm run build && tsx scripts/store-assets.mjs",
+    "prepare:translation": "node scripts/prepare-local-translation.mjs",
+    "test:translation:real": "playwright test -c playwright.translation.config.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.2.1",

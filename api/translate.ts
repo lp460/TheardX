@@ -25,9 +25,9 @@ export default {
     const { source, target, texts } = input;
     if (
       typeof source !== 'string' ||
-      !/^[a-z]{2,3}$/.test(source) ||
+      !/^(?:[a-z]{2,3}|zh-Hant)$/.test(source) ||
       typeof target !== 'string' ||
-      !/^[a-z]{2,3}$/.test(target) ||
+      !/^(?:[a-z]{2,3}|zh-Hant)$/.test(target) ||
       source === target ||
       !Array.isArray(texts) ||
       texts.length < 1 ||
