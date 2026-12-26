@@ -38,6 +38,31 @@ async function loadModelAsset(root: URL, path: string, manifest: ModelManifest, 
   return bytes;
 }
 
+/** Measure cached local translation model files without touching library data. */
+export async function localModelCacheStats(): Promise<{ files: number; bytes: number }> {
+  if (typeof caches === 'undefined') return { files: 0, bytes: 0 };
+  try {
+    const names = (await caches.keys()).filter((name) => name.startsWith('theardx-models-v1-'));
+    let files = 0;
+    let bytes = 0;
+    for (const name of names) {
+      const cache = await caches.open(name);
+      const keys = await cache.keys();
+      for (const req of keys) {
+        const res = await cache.match(req);
+        if (!res) continue;
+        files += 1;
+        const len = Number(res.headers.get('content-length'));
+        if (Number.isFinite(len) && len > 0) bytes += len;
+        else bytes += (await res.clone().arrayBuffer()).byteLength;
+      }
+    }
+    return { files, bytes };
+  } catch {
+    return { files: 0, bytes: 0 };
+  }
+}
+
 /** Delete only TheardX translation weights, never the saved library or annotations. */
 export async function clearLocalModelCache(): Promise<void> {
   if (typeof caches === 'undefined') return;

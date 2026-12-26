@@ -57,7 +57,7 @@ import {
   type TranslateProgress,
 } from '@/translate/engine';
 import { translateCloudBundle } from '@/translate/cloud';
-import { languageName, TARGET_LANGUAGES } from '@/translate/languages';
+import { LANGUAGE_NAMES, languageName, TARGET_LANGUAGES } from '@/translate/languages';
 import { copyText } from '@/utils/clipboard';
 import { toast } from '@/components/ToastNotification';
 import { useWebI18n } from '@/web/i18n';
@@ -75,7 +75,15 @@ function libraryUrl(): string {
     : '/';
 }
 
-function ReaderSettings({ isWeb }: { isWeb: boolean }) {
+function ReaderSettings({
+  isWeb,
+  sourceOverride,
+  onSourceOverride,
+}: {
+  isWeb: boolean;
+  sourceOverride: string;
+  onSourceOverride: (value: string) => void;
+}) {
   const { t } = useWebI18n();
   const [s, update] = useSettings();
   const btn =
@@ -204,6 +212,23 @@ function ReaderSettings({ isWeb }: { isWeb: boolean }) {
                 {TARGET_LANGUAGES.map((l) => (
                   <option key={l} value={l}>
                     {languageName(l)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-fg">Langue source</span>
+              <select
+                value={sourceOverride}
+                onChange={(e) => onSourceOverride(e.target.value)}
+                aria-label="Langue source"
+                data-testid="reader-source-language"
+                className="h-7 rounded-md border border-line bg-surface px-1.5 text-[12.5px]"
+              >
+                <option value="auto">Automatique</option>
+                {Object.keys(LANGUAGE_NAMES).map((code) => (
+                  <option key={code} value={code}>
+                    {languageName(code)}
                   </option>
                 ))}
               </select>
@@ -349,6 +374,7 @@ export function ThreadReader() {
   const [scrolled, setScrolled] = useState(false);
   const [translations, setTranslations] = useState<Record<string, PostTranslation>>({});
   const [showTranslation, setShowTranslation] = useState(false);
+  const [sourceOverride, setSourceOverride] = useState<string>('auto');
   const [trProgress, setTrProgress] = useState<TranslateProgress | null>(null);
   const [trError, setTrError] = useState<string | null>(null);
   const [translationsReady, setTranslationsReady] = useState(false);
@@ -402,15 +428,18 @@ export function ThreadReader() {
     [bundle],
   );
   const sourceLangs = useMemo(
-    () => [
-      ...new Set(
-        allIds
-          .map((id) => bundle?.tweets[id])
-          .filter((t): t is Tweet => !!t)
-          .map(sourceLanguage),
-      ),
-    ],
-    [allIds, bundle],
+    () =>
+      sourceOverride !== 'auto'
+        ? [sourceOverride]
+        : [
+            ...new Set(
+              allIds
+                .map((id) => bundle?.tweets[id])
+                .filter((t): t is Tweet => !!t)
+                .map(sourceLanguage),
+            ),
+          ],
+    [allIds, bundle, sourceOverride],
   );
   const needsTranslation = sourceLangs.some((l) => l !== target);
 
@@ -452,9 +481,11 @@ export function ThreadReader() {
     return () => { active = false; };
   }, [allIds, target]);
 
-  const translate = useCallback(async () => {
+  const translate = useCallback(async (overrideSource?: string) => {
     if (!bundle || translationPending.current) return;
-    if (showTranslation) {
+    const effectiveOverride = overrideSource ?? sourceOverride;
+    const forced = effectiveOverride !== 'auto' ? effectiveOverride : undefined;
+    if (showTranslation && overrideSource === undefined) {
       manuallyViewingOriginal.current = true;
       setShowTranslation(false);
       return;
@@ -463,7 +494,12 @@ export function ThreadReader() {
     if (!translationsReady) return;
     const missing = allIds.some((id) => {
       const post = bundle.tweets[id];
-      return post && sourceLanguage(post) !== target && !translations[`${id}:${target}`];
+      if (!post) return false;
+      const src = forced ?? sourceLanguage(post);
+      if (src === target) return false;
+      const cached = translations[`${id}:${target}`];
+      if (!cached) return true;
+      return Boolean(forced && cached.source !== forced);
     });
     if (!missing) { setShowTranslation(true); return; }
     const cloud = isWeb && !translationSupported();
@@ -478,6 +514,7 @@ export function ThreadReader() {
       const fresh = await (cloud ? translateCloudBundle : translateBundle)(bundle, target, {
         existing: translations,
         onProgress: setTrProgress,
+        ...(forced ? { sourceOverride: forced } : {}),
       });
       await repository.saveTranslations(fresh);
       const next = { ...translations };
@@ -492,7 +529,15 @@ export function ThreadReader() {
       setTrProgress(null);
       translationPending.current = false;
     }
-  }, [bundle, allIds, translationsReady, showTranslation, target, translations, isWeb, settings.webTranslation.consentAt, t, update]);
+  }, [bundle, allIds, translationsReady, showTranslation, sourceOverride, target, translations, isWeb, settings.webTranslation.consentAt, t, update]);
+
+  const handleSourceOverride = useCallback(
+    (nextSource: string) => {
+      setSourceOverride(nextSource);
+      if (showTranslation) void translate(nextSource);
+    },
+    [showTranslation, translate],
+  );
 
   // Opt-in translation starts in Safari when a missing translation is opened online. Cached
   // translations always remain readable offline, without any request to the provider.
@@ -520,7 +565,7 @@ export function ThreadReader() {
   const first = posts[0];
 
   useEffect(() => {
-    if (bundle) document.title = `${bundle.entry.title} — ThreadShelf`;
+    if (bundle) document.title = `${bundle.entry.title} — TheardX`;
   }, [bundle]);
 
   // Active post (table of contents highlight).
@@ -859,7 +904,11 @@ export function ThreadReader() {
                 </Button>
               </Tooltip>
             ) : null}
-            <ReaderSettings isWeb={isWeb} />
+            <ReaderSettings
+              isWeb={isWeb}
+              sourceOverride={sourceOverride}
+              onSourceOverride={handleSourceOverride}
+            />
             <div><Tooltip label={`${t('readerShortcuts')} (?)`}>
               <Button
                 variant="ghost"

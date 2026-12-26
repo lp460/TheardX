@@ -101,6 +101,21 @@ const messages = {
       'Les données restent locales puis peuvent être synchronisées avec Google Drive (chiffrement facultatif) ou GitHub.',
     privacyPolicy: 'Confidentialité', reportIssue: 'Signaler un problème',
     footer: 'Un projet indépendant, non affilié à X ou Reddit.',
+    siteTitle: 'TheardX — Votre bibliothèque de threads, partout et hors ligne',
+    siteDescription:
+      'Enregistrez vos threads X, articles et discussions Reddit dans une bibliothèque calme, traduite gratuitement sur tous les navigateurs et synchronisée via Google Drive ou GitHub.',
+    navFeatures: 'Fonctionnalités',
+    featureTranslateTitle: 'Traduction gratuite, sur tous les navigateurs',
+    featureTranslateBody:
+      'Utilise le traducteur intégré de Chrome ou un moteur local (Bergamot WASM) sur Safari, Firefox, Arc et Brave : gratuit, privé et utilisable hors ligne.',
+    featureShareTitle: 'Partage privé et révocable',
+    featureShareBody:
+      'Partagez un article ou une collection par lien sans exposer vos notes privées ni le reste de votre bibliothèque.',
+    featureAnnotationsTitle: 'Lecture éditoriale & annotations',
+    featureAnnotationsBody:
+      'Police serif ou sans-serif, surlignages, notes personnelles et sommaire dans un espace sans distraction.',
+    footerNav: 'Explorer',
+    footerLegal: 'Ressources',
     library: 'Bibliothèque',
     all: 'Tout',
     later: 'À lire plus tard',
@@ -372,6 +387,21 @@ const messages = {
       'Your content stays on your device and can sync via Google Drive with optional encryption or private GitHub.',
     privacyPolicy: 'Privacy', reportIssue: 'Report a problem',
     footer: 'An independent project, not affiliated with X or Reddit.',
+    siteTitle: 'TheardX — Your thread library, everywhere and offline',
+    siteDescription:
+      'Save X threads, articles and Reddit discussions in a calm reading library with free cross-browser local translation and Google Drive or GitHub sync.',
+    navFeatures: 'Features',
+    featureTranslateTitle: 'Free translation in every browser',
+    featureTranslateBody:
+      'Uses Chrome’s built-in translator or a local Bergamot WASM engine on Safari, Firefox, Arc and Brave: free, private and works offline.',
+    featureShareTitle: 'Private, revocable sharing',
+    featureShareBody:
+      'Share an article or a collection by link without exposing your private notes or the rest of your library.',
+    featureAnnotationsTitle: 'Editorial reading & annotations',
+    featureAnnotationsBody:
+      'Serif or sans-serif typography, highlights, personal notes and table of contents in a distraction-free reader.',
+    footerNav: 'Explore',
+    footerLegal: 'Resources',
     library: 'Library',
     all: 'All',
     later: 'Read later',
@@ -640,6 +670,21 @@ const messages = {
       'Tus contenidos se guardan localmente y se sincronizan con Google Drive con cifrado opcional o GitHub privado.',
     privacyPolicy: 'Privacidad', reportIssue: 'Informar de un problema',
     footer: 'Proyecto independiente, no afiliado a X ni a Reddit.',
+    siteTitle: 'TheardX — Tu biblioteca de hilos, en todas partes y sin conexión',
+    siteDescription:
+      'Guarda hilos de X, artículos y debates de Reddit en una biblioteca cómoda, con traducción local gratuita en cualquier navegador y sincronización con Google Drive o GitHub.',
+    navFeatures: 'Funciones',
+    featureTranslateTitle: 'Traducción gratuita en cualquier navegador',
+    featureTranslateBody:
+      'Usa el traductor integrado de Chrome o un motor local (Bergamot WASM) en Safari, Firefox, Arc y Brave: gratis, privado y sin conexión.',
+    featureShareTitle: 'Compartición privada y revocable',
+    featureShareBody:
+      'Comparte un artículo o una colección mediante enlace sin exponer tus notas privadas ni el resto de tu biblioteca.',
+    featureAnnotationsTitle: 'Lectura editorial y anotaciones',
+    featureAnnotationsBody:
+      'Tipografía serif o sans-serif, destacados, notas personales e índice en un lector sin distracciones.',
+    footerNav: 'Explorar',
+    footerLegal: 'Recursos',
     library: 'Biblioteca',
     all: 'Todo',
     later: 'Leer más tarde',
@@ -856,6 +901,12 @@ export function WebI18nProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     document.documentElement.lang = language;
+    const isLanding = location.pathname === '/' || location.pathname === '/index.html';
+    if (isLanding) {
+      document.title = messages[language].siteTitle;
+      const desc = document.querySelector('meta[name="description"]');
+      if (desc) desc.setAttribute('content', messages[language].siteDescription);
+    }
   }, [language]);
   const value = useMemo(() => ({ language, setLanguage }), [language, setLanguage]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

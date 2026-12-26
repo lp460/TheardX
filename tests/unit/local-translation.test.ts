@@ -4,9 +4,14 @@ import { translateFields } from '@/translate/structure';
 import type { Tweet } from '@/types/model';
 
 describe('local model routes', () => {
-  for (const source of ['zh', 'zh-Hant', 'ja', 'ko', 'th', 'vi', 'id']) {
+  for (const source of ['zh', 'zh-Hant', 'ja', 'ko', 'th', 'vi', 'id', 'de', 'it', 'pt', 'nl', 'ru', 'ar']) {
     it(`routes ${source} to French through English`, () => {
       expect(localRoute(source, 'fr')).toEqual([`${source}-en`, 'en-fr']);
+    });
+  }
+  for (const target of ['fr', 'es', 'de', 'it', 'pt', 'nl', 'ja', 'zh', 'ko']) {
+    it(`supports direct English to ${target} translation`, () => {
+      expect(localRoute('en', target)).toEqual([`en-${target}`]);
     });
   }
   it('does not silently invent a model', () => {

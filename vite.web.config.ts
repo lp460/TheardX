@@ -26,6 +26,7 @@ export default defineConfig({
         index: fileURLToPath(new URL('./web/index.html', import.meta.url)),
         reader: fileURLToPath(new URL('./web/reader/index.html', import.meta.url)),
         share: fileURLToPath(new URL('./web/share/index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('./web/privacy/index.html', import.meta.url)),
       },
     },
   },

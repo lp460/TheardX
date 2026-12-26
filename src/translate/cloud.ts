@@ -70,9 +70,12 @@ export async function translateCloudBundle(
   opts: {
     existing?: Record<string, PostTranslation>;
     onProgress?: (p: TranslateProgress) => void;
+    sourceOverride?: string;
   } = {},
 ): Promise<PostTranslation[]> {
   const tgt = base(target);
+  const forcedSource = opts.sourceOverride ? base(opts.sourceOverride) : '';
+  const resolveSource = (t: Tweet) => forcedSource || sourceLanguage(t);
   const ids = [...new Set([
     ...bundle.entry.tweetIds,
     ...bundle.entry.contextTweetIds,
@@ -81,7 +84,13 @@ export async function translateCloudBundle(
   const work = ids
     .map((id) => bundle.tweets[id])
     .filter((t): t is Tweet => !!t)
-    .filter((t) => sourceLanguage(t) !== tgt && !opts.existing?.[`${t.id}:${tgt}`]);
+    .filter((t) => {
+      const src = resolveSource(t);
+      if (src === tgt) return false;
+      const cached = opts.existing?.[`${t.id}:${tgt}`];
+      if (!cached) return true;
+      return Boolean(forcedSource && base(cached.source) !== forcedSource);
+    });
 
   const count = work.reduce(
     (sum, post) =>
@@ -101,7 +110,7 @@ export async function translateCloudBundle(
   opts.onProgress?.({ done, total });
   const results: PostTranslation[] = [];
   for (const post of work) {
-    const src = sourceLanguage(post);
+    const src = resolveSource(post);
     const translatedFields = await translateFields(post, async (fields) => {
     const chunks = fields.flatMap((field, index) =>
       field.trim() ? splitText(field).map((value) => ({ index, value })) : [],

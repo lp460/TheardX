@@ -85,17 +85,26 @@ export async function translateBundle(
     onProgress?: (p: TranslateProgress) => void;
     timeoutMs?: number;
     existing?: Record<string, PostTranslation>;
+    sourceOverride?: string;
   } = {},
 ): Promise<PostTranslation[]> {
   const T = api();
   const tgt = base(target);
+  const forcedSource = opts.sourceOverride ? base(opts.sourceOverride) : '';
+  const resolveSource = (t: Tweet) => forcedSource || sourceLanguage(t);
   const ids = [...new Set([
     ...bundle.entry.tweetIds,
     ...bundle.entry.contextTweetIds,
     ...bundle.entry.referenceTweetIds,
   ])];
   const posts = ids.map((id) => bundle.tweets[id]).filter((t): t is Tweet => !!t);
-  const work = posts.filter((t) => sourceLanguage(t) !== tgt && !opts.existing?.[`${t.id}:${tgt}`]);
+  const work = posts.filter((t) => {
+    const src = resolveSource(t);
+    if (src === tgt) return false;
+    const cached = opts.existing?.[`${t.id}:${tgt}`];
+    if (!cached) return true;
+    return Boolean(forcedSource && base(cached.source) !== forcedSource);
+  });
   if (!work.length) return [];
   if (!T && !localTranslationEnabled()) throw new TranslationUnavailableError(
     'La traduction intégrée n’est pas disponible dans ce navigateur.',
@@ -110,6 +119,41 @@ export async function translateBundle(
   const getTranslator = async (src: string): Promise<TranslatorLike> => {
     const cached = translators.get(src);
     if (cached) return cached;
+    // Prefer Chrome's built-in Translator API when available for this pair; fall back to
+    // local Bergamot WASM on Safari, Firefox, Brave, Arc, Edge, or unsupported Chrome pairs.
+    const nativeAvailability = T
+      ? await T.availability({ sourceLanguage: src, targetLanguage: tgt }).catch(() => 'unavailable' as const)
+      : ('unavailable' as const);
+    if (T && nativeAvailability !== 'unavailable') {
+      const create = T.create({
+        sourceLanguage: src,
+        targetLanguage: tgt,
+        monitor: (m) =>
+          m.addEventListener('downloadprogress', (e) =>
+            progress((e as Event & { loaded?: number }).loaded ?? 0),
+          ),
+      });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let expired = false;
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          expired = true;
+          reject(new TranslationUnavailableError('Le téléchargement du modèle de traduction a expiré.'));
+        }, opts.timeoutMs ?? 120_000);
+      });
+      const guarded = create.then((value) => {
+        if (expired) value.destroy?.();
+        return value;
+      });
+      let translator: TranslatorLike;
+      try {
+        translator = await Promise.race([guarded, timeout]);
+      } finally {
+        clearTimeout(timer);
+      }
+      translators.set(src, translator);
+      return translator;
+    }
     if (localTranslationEnabled() && localRoute(src, tgt)?.length) {
       // Keep at most one WASM worker in memory; mobile browsers have tight limits.
       translators.forEach((value) => value.destroy?.());
@@ -119,46 +163,15 @@ export async function translateBundle(
       return translator;
     }
     if (!T) throw new TranslationUnavailableError(`Modèle local indisponible : ${src} → ${tgt}.`);
-    const availability = await T.availability({ sourceLanguage: src, targetLanguage: tgt });
-    if (availability === 'unavailable') {
-      throw new TranslationUnavailableError(
-        `La traduction ${src} → ${tgt} n’est pas proposée par ce navigateur.`,
-      );
-    }
-    const create = T.create({
-      sourceLanguage: src,
-      targetLanguage: tgt,
-      monitor: (m) =>
-        m.addEventListener('downloadprogress', (e) =>
-          progress((e as Event & { loaded?: number }).loaded ?? 0),
-        ),
-    });
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let expired = false;
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        expired = true;
-        reject(new TranslationUnavailableError('Le téléchargement du modèle de traduction a expiré.'));
-      }, opts.timeoutMs ?? 120_000);
-    });
-    const guarded = create.then((value) => {
-      if (expired) value.destroy?.();
-      return value;
-    });
-    let translator: TranslatorLike;
-    try {
-      translator = await Promise.race([guarded, timeout]);
-    } finally {
-      clearTimeout(timer);
-    }
-    translators.set(src, translator);
-    return translator;
+    throw new TranslationUnavailableError(
+      `La traduction ${src} → ${tgt} n’est pas proposée par ce navigateur.`,
+    );
   };
 
   const results: PostTranslation[] = [];
   try {
     for (const t of work) {
-      const src = sourceLanguage(t);
+      const src = resolveSource(t);
       const tr = await getTranslator(src);
       const fields = await translateFields(t, async (texts) => {
         const output: string[] = [];
