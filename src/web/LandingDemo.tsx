@@ -277,7 +277,7 @@ export function LandingDemo() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      aria-label={t('menu')}
+                      aria-label={t('demoNavigation')}
                       onClick={() => setMobileMenu((v) => !v)}
                       className="ts-focus rounded-lg p-1.5 text-muted hover:bg-subtle md:hidden"
                     >

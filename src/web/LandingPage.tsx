@@ -155,7 +155,7 @@ export function LandingPage({
             ) : null}
             <button
               type="button"
-              aria-label={mobileNavOpen ? t('closeMenu') : t('menu')}
+              aria-label={mobileNavOpen ? t('closeMenu') : t('mobileNav')}
               aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((open) => !open)}
               className="ts-focus inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted hover:text-fg lg:hidden"
